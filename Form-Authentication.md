@@ -4,3 +4,4 @@ Form authentication stores username, and other user data if necessary, as an enc
 
 
 * stackoverflow, [Is Forms Authentication more secure than storing user identity in ASP.NET_session (session hijacking)](https://stackoverflow.com/questions/8392804/is-forms-authentication-more-secure-than-storing-user-identity-in-asp-net-sessio)
+* stackoverflow,[Can it harm to just store the user in session instead of using forms authentication](https://stackoverflow.com/questions/25936494/can-it-harm-to-just-store-the-user-in-session-instead-of-using-forms-authenticat)
