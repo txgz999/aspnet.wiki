@@ -1,1 +1,4 @@
+Form authentication is introduced in ASP.NET 2.0. Before that many classical ASP and ASP.NET applications store user information like user identity such as username as session variables. Session states can be stored on different places, such as database, or in a separate State service, but most often in memory. Form authentication stores username, and possible other user data, as a encrypted cookie. If we store user data in memory session, then restarting application pool would clicks users out of the application. Form authentication can survive from application pool restart.
+
+
 * stackoverflow, [Is Forms Authentication more secure than storing user identity in ASP.NET_session (session hijacking)](https://stackoverflow.com/questions/8392804/is-forms-authentication-more-secure-than-storing-user-identity-in-asp-net-sessio)
