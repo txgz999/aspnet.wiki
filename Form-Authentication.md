@@ -8,5 +8,43 @@ Session timeout value can be set in web.config and the default value is 20 minut
 
 Session and ticket can timeout separately and independently. If we want the session always timeout before ticket expires, then we just need to make the ticket timeout to be at least double of the session timeout value. Say session time is N minutes and ticket timeout is 2N minutes. In order for the ticket timeouts, there cannot be any request to server in the last N minutes before the expiration. But if there is no request in N minutes, the session would timeout, thus it timeout before the ticket expires. One advantage of doing that is we can have an opportunity to expire the ticket when session timeout, thus make them expire at the same time. See [https://itworksonmymachine.wordpress.com/2008/07/17/forms-authentication-timeout-vs-session-timeout/](https://itworksonmymachine.wordpress.com/2008/07/17/forms-authentication-timeout-vs-session-timeout/).
 
+In general a http module needs to be registered in web.config for it to be used in the web application, but then how come I do not find FormsAuthenticationModule mentioned in my web.config? It is registered in a root web.config (C:\Windows\Microsoft.NET\Framework\v4.0.30319\Config/web.config) that every web applications uses, for more details, see [https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered](https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered).
+```xml
+<httpModules>
+    <add name="OutputCache" type="System.Web.Caching.OutputCacheModule"/>
+    <add name="Session" type="System.Web.SessionState.SessionStateModule"/>
+    <add name="WindowsAuthentication" type="System.Web.Security.WindowsAuthenticationModule"/>
+    <add name="FormsAuthentication" type="System.Web.Security.FormsAuthenticationModule"/>
+```
+
+We know the forms authentication ticket gets extended only when user sends a request to server after half way through the expiration time. Exactly where does this logic implemented? It is implemented in the RenewTicketIfOld method of the [FormsAuthentication](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthentication.cs) class, which is called by the [FormsAuthenticationModule](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthenticationModule.cs) class in the handler (OnEnter->OnAuthentication) to the AuthenticateRequest event.
+```C#
+public static FormsAuthenticationTicket RenewTicketIfOld(FormsAuthenticationTicket tOld) {
+    if (tOld == null) return null;
+
+    DateTime utcNow = DateTime.UtcNow;
+    TimeSpan ticketAge = utcNow - tOld.IssueDateUtc;
+    TimeSpan ticketRemainingLifetime = tOld.ExpirationUtc - utcNow;
+
+    if (ticketRemainingLifetime > ticketAge) return tOld; // no need to renew
+
+    // The original ticket may have had a custom-specified lifetime separate from
+    // the default timeout specified in config. We should honor that original
+    // lifetime when renewing the ticket.
+    TimeSpan originalTicketTotalLifetime = tOld.ExpirationUtc - tOld.IssueDateUtc;
+    DateTime newExpirationUtc = utcNow + originalTicketTotalLifetime;
+
+    FormsAuthenticationTicket ticket = FormsAuthenticationTicket.FromUtc(
+        tOld.Version /* version */,
+        tOld.Name /* name */,
+        utcNow /* issueDateUtc */,
+        newExpirationUtc /* expirationUtc */,
+        tOld.IsPersistent /* isPersistent */,
+        tOld.UserData /* userData */,
+        tOld.CookiePath /* cookiePath */);
+    return ticket;
+}
+```
+
 * stackoverflow, [Is Forms Authentication more secure than storing user identity in ASP.NET_session (session hijacking)](https://stackoverflow.com/questions/8392804/is-forms-authentication-more-secure-than-storing-user-identity-in-asp-net-sessio)
 * stackoverflow, [Can it harm to just store the user in session instead of using forms authentication](https://stackoverflow.com/questions/25936494/can-it-harm-to-just-store-the-user-in-session-instead-of-using-forms-authenticat)
