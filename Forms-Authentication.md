@@ -48,5 +48,44 @@ public static FormsAuthenticationTicket RenewTicketIfOld(FormsAuthenticationTick
 
 Say we have multiple applications share the same form authentication ticket, the new expiration time when a ticket get renewed is based on the timeout setting of the application that initially create the ticket, or the timeout setting of the application that renews this ticket? Based on the code of the RenewTicketIfOld method, it is based on the timeout setting of the application that initially create the ticket.
 
+We want to display a warning to user before form authentication expires. We need to consider there are multiple applications sharing the same ticket and running at the same time. Each may display their warning because it is not possible to display a warning on top of every window on certain machines. Then if user click the button on the warning, form authentication expiration time should be extended and all warnings should disappear. Otherwise, all application should disappear after expiration.
+
+Notice that in general, we cannot get cookie expiration time through javascript (from [https://stackoverflow.com/questions/4203225/how-to-get-cookies-expire-time|here]), 
+(((The browser is responsible for managing cookies, and the cookie's expiration time and date help the browser manage its store of cookies. Therefore, although you can read the name and value of a cookie, you cannot read the cookie's expiration date and time)))
+thus we need to store the form authentication expiration time as a separate cookie (say we call it expiration-time cookie). We can find that value from server side, then have a global filter that set that cookie in the OnActionExecuted method, see [https://stackoverflow.com/questions/6227222/how-do-i-add-a-cookie-for-every-visitor-to-my-asp-net-mvc-site|here].
+
+```C#
+protected void Application_EndRequest(object sender, EventArgs e) {
+    if (this.Context.Response.Cookies.AllKeys.Contains(FormsAuthentication.FormsCookieName)) {
+        HttpCookie tcookie = this.Context.Response.Cookies[FormsAuthentication.FormsCookieName];
+        if (string.IsNullOrEmpty(tcookie.Value)) {
+            var cookie = new HttpCookie("ticketExpirationTime") {
+                Expires = DateTime.Now.AddDays(-1),
+            };
+            this.Context.Response.Cookies.Add(cookie);
+        }
+        else {
+            var ticket = FormsAuthentication.Decrypt(tcookie.Value);
+            var cookie = new HttpCookie("ticketExpirationTime", ticket.Expiration.ToString());
+            cookie.Path = ticket.CookiePath;
+            if (ticket.IsPersistent) cookie.Expires = ticket.Expiration;
+            this.Context.Response.Cookies.Add(cookie);
+        }
+    }
+}
+```
+
+When a page is (re-)loaded, we set up a timeout callback to say 2 minutes before the expiration time.  Then when the callback is called, check if there are still more than 2 minutes before the expiration. If yes, create a new timeout callback that would be called 2 minutes before the expiration. If not, display a popup message, and create an interval callback that called say 10 times a second. If user clicks the message, makes an ajax call to server to extend the expiration time, and due to the filter, the expiration-time cookie would be updated as well. When the interval callback is called, it checks the current time with expiration time
+* if there are more than 2 minutes away, close the warning, and stop the interval callback, and create a timeout callback to be called at 2 minutes before expiration time
+* if there are no more than 2 minutes away, do nothing
+* if the current time passes the expiration time, close warning and application
+
+That is all an application need to do if it does not use session, which is typical in for a MVC application. If an application uses session, we need extra work to extend session when form authentication ticket expiration time get extended. In the following we assume that the session timeout value is no less than the ticket timeout value. We can store the session expiration time as a local variable, and when ever page is (re-)loaded and when ever we sends a request to server, it is set to current time plus timeout value. Then use a timer to run periodically to make sure this this value is greater than the expiration-time cookie value. If we find that is not true, send a request to server to extend session. We need to choose the right frequency of this checking to make sure the request we send to the server will not alter the ticket expiration time, that is possible if we send request before half of the ticket timeout time has been passed. We can do the check every N/2-1 minute where N is the ticket timeout value. Let's consider a concrete sample, say the session timeout is 21 minutes and the ticket timeout is 20 minutes, then we do the checking every 9 minutes, let us verify our request would not alter ticket expiration time: say after one checking SE>TE is verified (SE: session expiration time; TE: ticket expiration time). Then in the next checking, there are the following situations:
+* SE>TE: do nothing
+* SE<=TE: then we need to send request to server. This situation implies that TE got extended within this 9 minutes. Since there are no more than 9 minutes passed since the ticket got extended, the ticket has at least 11 minutes left. Therefore when we send a request to server to extend the session at this moment, the ticket would not get extended
+There is no harm to check more often, but it is not necessary.
+
+If the session timeout value is less than the ticket timeout value, I believe there is no proper way to extend session when needed without affecting the ticket expiration time.
+
 * stackoverflow, [Is Forms Authentication more secure than storing user identity in ASP.NET_session (session hijacking)](https://stackoverflow.com/questions/8392804/is-forms-authentication-more-secure-than-storing-user-identity-in-asp-net-sessio)
 * stackoverflow, [Can it harm to just store the user in session instead of using forms authentication](https://stackoverflow.com/questions/25936494/can-it-harm-to-just-store-the-user-in-session-instead-of-using-forms-authenticat)
