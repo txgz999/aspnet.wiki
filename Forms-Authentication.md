@@ -53,7 +53,7 @@ We want to display a warning to user before form authentication expires and give
 Notice that in general, we cannot get cookie expiration time through javascript (from [here](https://stackoverflow.com/questions/4203225/how-to-get-cookies-expire-time), 
 > The browser is responsible for managing cookies, and the cookie's expiration time and date help the browser manage its store of cookies. Therefore, although you can read the name and value of a cookie, you cannot read the cookie's expiration date and time
 
-thus we need to store the form authentication expiration time as a separate cookie (say we call it expiration-time cookie). We can find that value from server side, then have a global filter that set that cookie in the OnActionExecuted method, see [https://stackoverflow.com/questions/6227222/how-do-i-add-a-cookie-for-every-visitor-to-my-asp-net-mvc-site|here].
+thus we need to store the form authentication expiration time as a separate cookie (say we call it expiration-time cookie). We can find that value from server side, then have a global filter that set that cookie in the OnActionExecuted method, see [https://stackoverflow.com/questions/6227222/how-do-i-add-a-cookie-for-every-visitor-to-my-asp-net-mvc-site|here], or better as an http application event handler since then it can be shared by both MVC and WebForm applications:
 
 ```C#
 protected void Application_EndRequest(object sender, EventArgs e) {
@@ -75,6 +75,7 @@ protected void Application_EndRequest(object sender, EventArgs e) {
     }
 }
 ```
+Notice the client sends the ticket cookie in every request, but the server does not send back that cookie in every response. It only sends the ticket when initially creates it or when modifies it to extend expiration time. Thus we should only send the expiration-time ticket cookie when the response contains ticket cookie. Notice the way we check if ticket cookie exists in response, we cannot 
 
 When a page is (re-)loaded, we set up a timeout callback to say 2 minutes before the expiration time.  Then when the callback is called, check if there are still more than 2 minutes before the expiration. If yes, create a new timeout callback that would be called 2 minutes before the expiration. If not, display a popup message, and create an interval callback that called say 10 times a second. If user clicks the message, makes an ajax call to server to extend the expiration time, and due to the filter, the expiration-time cookie would be updated as well. When the interval callback is called, it checks the current time with expiration time
 * if there are more than 2 minutes away, close the warning, and stop the interval callback, and create a timeout callback to be called at 2 minutes before expiration time
