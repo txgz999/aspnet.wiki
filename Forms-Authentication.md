@@ -46,5 +46,7 @@ public static FormsAuthenticationTicket RenewTicketIfOld(FormsAuthenticationTick
 }
 ```
 
+Say we have multiple applications share the same form authentication ticket, the new expiration time when a ticket get renewed is based on the timeout setting of the application that initially create the ticket, or the timeout setting of the application that renews this ticket? Based on the code of the RenewTicketIfOld method, it is based on the timeout setting of the application that initially create the ticket.
+
 * stackoverflow, [Is Forms Authentication more secure than storing user identity in ASP.NET_session (session hijacking)](https://stackoverflow.com/questions/8392804/is-forms-authentication-more-secure-than-storing-user-identity-in-asp-net-sessio)
 * stackoverflow, [Can it harm to just store the user in session instead of using forms authentication](https://stackoverflow.com/questions/25936494/can-it-harm-to-just-store-the-user-in-session-instead-of-using-forms-authenticat)
