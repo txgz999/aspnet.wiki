@@ -75,10 +75,10 @@ protected void Application_EndRequest(object sender, EventArgs e) {
     }
 }
 ```
-Notice the client sends the ticket cookie in every request, but the server does not send back that cookie in every response. It only sends the ticket when initially creates it or when modifies it to extend expiration time. Thus we should only send the expiration-time ticket cookie when the response contains ticket cookie. Notice the way we check if ticket cookie exists in response, we cannot 
+Notice the client sends the ticket cookie in every request, but the server does not send back that cookie in every response. It only sends the ticket when initially creates it or when modifies it to extend expiration time. Thus we should only send the expiration-time ticket cookie when the response contains ticket cookie. Notice the way we check if ticket cookie exists in response, we cannot  heck directly if `Context.Response.Cookies[FormsAuthentication.FormsCookieName]` is null since that would create the cookie if it does not exist.
 
-When a page is (re-)loaded, we set up a timeout callback to say 2 minutes before the expiration time.  Then when the callback is called, check if there are still more than 2 minutes before the expiration. If yes, create a new timeout callback that would be called 2 minutes before the expiration. If not, display a popup message, and create an interval callback that called say 10 times a second. If user clicks the message, makes an ajax call to server to extend the expiration time, and due to the filter, the expiration-time cookie would be updated as well. When the interval callback is called, it checks the current time with expiration time
-* if there are more than 2 minutes away, close the warning, and stop the interval callback, and create a timeout callback to be called at 2 minutes before expiration time
+When a page is (re-)loaded, we set up a timeout callback to say 2 minutes before the expiration time.  Then when the callback is called, check if there are still more than 2 minutes before the expiration. If yes, create a new timeout callback that would be called 2 minutes before the current expiration time value. If not, display a popup message, and check more frequently, say every one second, if ticket is extended or is expired. If user indicates to continue to work, make an ajax call to server to extend the expiration time, and the expiration-time cookie would be updated as well
+* if there are more than 2 minutes away, close the warning, and create a timeout callback to be called at 2 minutes before the expiration time
 * if there are no more than 2 minutes away, do nothing
 * if the current time passes the expiration time, close warning and application
 
