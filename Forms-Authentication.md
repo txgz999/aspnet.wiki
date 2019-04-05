@@ -94,18 +94,10 @@ That are all an application needs to do if it does not use session, which is typ
 * if the ticket’s remaining time is more than 2 minutes, close the popup if it is opened, **send an Ajax call to server to extend the session**, and wait till 2 minutes from current expiration time to check again
 
 This modification does not change the frequency of our checking, it only adds Attlee extra work to do. We are going to prove our session will not expire before the ticket expires using mathematical induction. For convinence, we denote the session timeout value as ST and expiration time as SE; the ticket timeout value as TT and the ticket expiration time is TE; and current time as CT. 
-
 * First at the beginning when the page is initially loaded, session has ST remaining time, The ticket may have TT remaining time or less depending on how many remaining time the ticket has. Since ST>=TT, we know SE=CT+ST>=CE+TT>=TE at that time
 * Now we assume after Nth checking, SE>=TE, now consider the (N+1)-th time of checking
   * if we find out the ticket is going to expires in 2 minutes, then it means the ticket has noted extended s last checking, therefore SE>=TE is still bad
-  * if we find out the ticket has more then 2 minutes from expiration,
-### 
-It can happen in the one of the following situations:
-  * it happens because of page reloading, just like the first time, SE>=TE
-  * it happens one second after last checking and the popup is still open, and we find out the ticket remaining time is less than 2 minutes, then it means the ticket has noted extended since last checking, thus SE>=TE is still valid
-  * it happens 2 minutes 
-
- The next checking comes 2 minutes before the initial ticket expiration time, therefore the session is not expired yet. If then we find out that the ticket has more than 2 minutes from expiration, it means the ticket got extended sometime after the last checking. We will send an Ajax to extend session. This call should not have side affect to extend ticket because the user may not work on this application is last checking and the ticket got extended just because he worked on another application. Luckily that would not happen because when the ticket got extended it must have less that half of TT remaining, which means it must got extended at least half of TT time after the ticket expiration time known at the last checking, then it still have more than half of TT time remaining in this checking. After this call again SE>=TE. On the other hand, if the ticket is going to expire in 2 minutes, it means the ticket have not been extended since the last checking, then ST>=ET is still true and nothing needs to be done for session. At this moment the popup window appears. As long user does nothing, this checking will continue every minutes ticket expires. But if user click a button to extend the ticket expiration the session also gets entered, and we go back to the initial situation.
+  * if we find out the ticket has more then 2 minutes from expiration, it means the ticket got extended sometime after the last checking. We will send an Ajax to extend session. This call should not have side affect to extend ticket because the user may not work on this application is last checking and the ticket got extended just because he worked on another application. Luckily that would not happen because when the ticket got extended it must have less that half of TT remaining, which means it must got extended at least half of TT time after the ticket expiration time known at the last checking, then it still have more than half of TT time remaining in this checking. After this call again SE>=TE
 
 If the session timeout value is less than the ticket timeout value, I believe there is no proper way to extend session when needed without affecting the ticket expiration time.
 
