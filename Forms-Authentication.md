@@ -98,8 +98,8 @@ This modification does not change the frequency of our checking, it only adds At
 * First at the beginning when the page is initially loaded, session has ST remaining time, The ticket may have TT remaining time or less depending on how many remaining time the ticket has. Since ST>=TT, we know SE=CT+ST>=CE+TT>=TE at that time
 * Now we assume after Nth checking, SE>=TE, now consider the (N+1)-th time of checking
   * if we find out the ticket is going to expires in 2 minutes, then it means the ticket has noted extended s last checking, therefore SE>=TE is still bad
-  * if we find out the ticket has more then 2 minutes 
-
+  * if we find out the ticket has more then 2 minutes from expiration,
+### 
 It can happen in the one of the following situations:
   * it happens because of page reloading, just like the first time, SE>=TE
   * it happens one second after last checking and the popup is still open, and we find out the ticket remaining time is less than 2 minutes, then it means the ticket has noted extended since last checking, thus SE>=TE is still valid
