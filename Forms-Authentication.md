@@ -8,48 +8,6 @@ Session timeout value can be set in web.config and the default value is 20 minut
 
 Session and ticket can timeout separately and independently. If we want the session to always timeout first, then we just need to make the ticket timeout value to be at least double of the session timeout value. Say session time is N minutes and ticket timeout is 2N minutes. In order for the ticket timeouts, there cannot be any request to server in the last N minutes before the expiration. But if there is no request in N minutes, the session would already timeout, thus it timeouts before the ticket expires. One advantage of doing so is we can have an opportunity to expire the ticket when session timeout by handling the session ends event, thus make them expire at the same time. See [https://itworksonmymachine.wordpress.com/2008/07/17/forms-authentication-timeout-vs-session-timeout/](https://itworksonmymachine.wordpress.com/2008/07/17/forms-authentication-timeout-vs-session-timeout/).
 
-### FAQ
-
-In general a http module needs to be registered in web.config for it to be used in the web application, but then how come I do not find FormsAuthenticationModule mentioned in my web.config? It is registered in a root web.config (C:\Windows\Microsoft.NET\Framework\v4.0.30319\Config/web.config) that every web applications uses, for more details, see [https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered](https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered).
-```xml
-<httpModules>
-    <add name="OutputCache" type="System.Web.Caching.OutputCacheModule"/>
-    <add name="Session" type="System.Web.SessionState.SessionStateModule"/>
-    <add name="WindowsAuthentication" type="System.Web.Security.WindowsAuthenticationModule"/>
-    <add name="FormsAuthentication" type="System.Web.Security.FormsAuthenticationModule"/>
-```
-
-We know that the forms authentication ticket gets extended only when user sends a request to server after half way through the expiration time. Exactly where does this logic implemented? It is implemented in the RenewTicketIfOld method of the [FormsAuthentication](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthentication.cs) class, which is called by the [FormsAuthenticationModule](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthenticationModule.cs) class in the handler (OnEnter->OnAuthentication) to the AuthenticateRequest event.
-```C#
-public static FormsAuthenticationTicket RenewTicketIfOld(FormsAuthenticationTicket tOld) {
-    if (tOld == null) return null;
-
-    DateTime utcNow = DateTime.UtcNow;
-    TimeSpan ticketAge = utcNow - tOld.IssueDateUtc;
-    TimeSpan ticketRemainingLifetime = tOld.ExpirationUtc - utcNow;
-
-    if (ticketRemainingLifetime > ticketAge) return tOld; // no need to renew
-
-    // The original ticket may have had a custom-specified lifetime separate from
-    // the default timeout specified in config. We should honor that original
-    // lifetime when renewing the ticket.
-    TimeSpan originalTicketTotalLifetime = tOld.ExpirationUtc - tOld.IssueDateUtc;
-    DateTime newExpirationUtc = utcNow + originalTicketTotalLifetime;
-
-    FormsAuthenticationTicket ticket = FormsAuthenticationTicket.FromUtc(
-        tOld.Version /* version */,
-        tOld.Name /* name */,
-        utcNow /* issueDateUtc */,
-        newExpirationUtc /* expirationUtc */,
-        tOld.IsPersistent /* isPersistent */,
-        tOld.UserData /* userData */,
-        tOld.CookiePath /* cookiePath */);
-    return ticket;
-}
-```
-
-Say we have multiple applications share the same forms authentication ticket, the new expiration time when a ticket get renewed is based on the timeout setting of the application that initially creates the ticket, or the timeout setting of the application that renews this ticket? Based on the code of the RenewTicketIfOld method, it is based on the timeout setting of the application that initially creates the ticket.
-
 ### Timeout Warning
 
 We want to design a strategy to handle forms authentication expiration. We want to display a warning popup window to user before form authentication expires and give user a chance to extend the ticket. We need to consider there are multiple applications sharing the same ticket and running at the same time. Each may display their warning because it is not possible to display a warning on top of every window on certain machines. If the user clicks the button on the warning popup to indicate he wants to continue working on the application, the forms authentication expiration time should be extended and all warning popups should disappear. If we reach the ticket expiration time, all application should either display the login page or simple disappear depending on if it the the application user login from.
@@ -106,6 +64,48 @@ We should also expire session when ticket expires so no remnant is carry over wh
 * when user gets to the login page, sign off forms authentication and abandon session 
 
 If the session timeout value is less than the ticket timeout value, I believe there is no proper way to extend session when needed without affecting the ticket expiration time.
+
+### FAQ
+
+In general a http module needs to be registered in web.config for it to be used in the web application, but then how come I do not find FormsAuthenticationModule mentioned in my web.config? It is registered in a root web.config (C:\Windows\Microsoft.NET\Framework\v4.0.30319\Config/web.config) that every web applications uses, for more details, see [https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered](https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered).
+```xml
+<httpModules>
+    <add name="OutputCache" type="System.Web.Caching.OutputCacheModule"/>
+    <add name="Session" type="System.Web.SessionState.SessionStateModule"/>
+    <add name="WindowsAuthentication" type="System.Web.Security.WindowsAuthenticationModule"/>
+    <add name="FormsAuthentication" type="System.Web.Security.FormsAuthenticationModule"/>
+```
+
+We know that the forms authentication ticket gets extended only when user sends a request to server after half way through the expiration time. Exactly where does this logic implemented? It is implemented in the RenewTicketIfOld method of the [FormsAuthentication](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthentication.cs) class, which is called by the [FormsAuthenticationModule](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthenticationModule.cs) class in the handler (OnEnter->OnAuthentication) to the AuthenticateRequest event.
+```C#
+public static FormsAuthenticationTicket RenewTicketIfOld(FormsAuthenticationTicket tOld) {
+    if (tOld == null) return null;
+
+    DateTime utcNow = DateTime.UtcNow;
+    TimeSpan ticketAge = utcNow - tOld.IssueDateUtc;
+    TimeSpan ticketRemainingLifetime = tOld.ExpirationUtc - utcNow;
+
+    if (ticketRemainingLifetime > ticketAge) return tOld; // no need to renew
+
+    // The original ticket may have had a custom-specified lifetime separate from
+    // the default timeout specified in config. We should honor that original
+    // lifetime when renewing the ticket.
+    TimeSpan originalTicketTotalLifetime = tOld.ExpirationUtc - tOld.IssueDateUtc;
+    DateTime newExpirationUtc = utcNow + originalTicketTotalLifetime;
+
+    FormsAuthenticationTicket ticket = FormsAuthenticationTicket.FromUtc(
+        tOld.Version /* version */,
+        tOld.Name /* name */,
+        utcNow /* issueDateUtc */,
+        newExpirationUtc /* expirationUtc */,
+        tOld.IsPersistent /* isPersistent */,
+        tOld.UserData /* userData */,
+        tOld.CookiePath /* cookiePath */);
+    return ticket;
+}
+```
+
+Say we have multiple applications share the same forms authentication ticket, the new expiration time when a ticket get renewed is based on the timeout setting of the application that initially creates the ticket, or the timeout setting of the application that renews this ticket? Based on the code of the RenewTicketIfOld method, it is based on the timeout setting of the application that initially creates the ticket.
 
 
 ### Additional Readings
