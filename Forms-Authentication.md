@@ -99,6 +99,9 @@ This modification does not change the frequency of our checking, it only adds At
   * if we find out the ticket is going to expires in 2 minutes, then it means the ticket has noted extended s last checking, therefore SE>=TE is still valid
   * if we find out the ticket has more then 2 minutes from expiration, it means the ticket got extended sometime after the last checking. We will send an Ajax to extend session. This call should not have side affect to extend ticket because the user may not work on this application is last checking and the ticket got extended just because he worked on another application. Luckily that would not happen because when the ticket got extended it must have less that half of TT remaining, which means it must got extended at least half of TT time after the ticket expiration time known at the last checking, then it still have more than half of TT time remaining in this checking. After this call again SE>=TE
 
+We should also expire session when ticket expires so no remnant is carry over when the current user or a new user login from the same browser. Unfortunately there is no ticket expiration event we can attach handler to, but we can still expire session in the following way:
+* when user gets to the login page, sign off form authentication and abandon session 
+
 If the session timeout value is less than the ticket timeout value, I believe there is no proper way to extend session when needed without affecting the ticket expiration time.
 
 * stackoverflow, [Is Forms Authentication more secure than storing user identity in ASP.NET_session (session hijacking)](https://stackoverflow.com/questions/8392804/is-forms-authentication-more-secure-than-storing-user-identity-in-asp-net-sessio)
