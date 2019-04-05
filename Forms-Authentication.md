@@ -15,7 +15,7 @@ We want to design a strategy to handle forms authentication expiration. We want 
 Notice that in general, we cannot get cookie expiration time through javascript (from [here](https://stackoverflow.com/questions/4203225/how-to-get-cookies-expire-time)), 
 > The browser is responsible for managing cookies, and the cookie's expiration time and date help the browser manage its store of cookies. Therefore, although you can read the name and value of a cookie, you cannot read the cookie's expiration date and time
 
-thus we need to store the form authentication expiration time as a separate cookie (in the following we will call it the expiration-time cookie for convenience). We can find that value from server side, then have a global filter that set that cookie in the OnActionExecuted method, see [https://stackoverflow.com/questions/6227222/how-do-i-add-a-cookie-for-every-visitor-to-my-asp-net-mvc-site|here], or better o that in a http application event handler since then it can be shared by both MVC and WebForm applications:
+thus we need to store the form authentication expiration time as a separate cookie (in the following we will call it the expiration-time cookie for convenience). We can find that value from server side, then have a global filter to set that cookie in the OnActionExecuted method, see [https://stackoverflow.com/questions/6227222/how-do-i-add-a-cookie-for-every-visitor-to-my-asp-net-mvc-site|here], or better do that in a http application event handler since then it can be shared by both MVC and WebForm applications:
 
 ```C#
 protected void Application_EndRequest(object sender, EventArgs e) {
@@ -37,7 +37,7 @@ protected void Application_EndRequest(object sender, EventArgs e) {
     }
 }
 ```
-Notice the client sends the ticket cookie to server in every request, but the server does not send back that cookie in every response. It only sends the ticket initially when creating it or when modifying it to extend its expiration time. Thus we should only set the expiration-time cookie when the response contains the ticket cookie. Notice the way we check if ticket cookie exists in response, we cannot check directly if `Context.Response.Cookies[FormsAuthentication.FormsCookieName]` is null since that would create the cookie if it does not exist.
+Notice the client sends the ticket cookie to server in every request, but the server does not send back that cookie in every response. It only sends the ticket cookie initially when creating it or when modifying it to extend its expiration time. Thus we should only set the expiration-time cookie when the response contains the ticket cookie. Notice the way we check if ticket cookie exists in response, we cannot check directly if `Context.Response.Cookies[FormsAuthentication.FormsCookieName]` is null since that would create the cookie if it does not exist.
 
 Our approach is to check the ticket remaining time from time to time and act based on it. We will check that initially when the page is loaded, and based on the checking result decide when to check again:
 * if the ticket already expired, take user to the login page if user login from this application, or simply close the window otherwise
