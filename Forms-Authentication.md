@@ -88,7 +88,7 @@ The warning popup window may contain the following elements:
 * a remaining seconds counter that will be updated by every checking
 * an OK button user to indicate he wants to continue working. Once Clicked, send an Ajax call to server to extend the ticket expiration time
 * an Close button for user to indicate he wants to stop working. Once clicked, close the browser window; or
-* a Log Off button for user to indicate he wants to stop working. Once clicked, take user to the login page
+* a Log Off button for user to indicate he wants to stop working. Once clicked, post back to server to sign off authentication and redirect user to the login page
 
 That are all an application needs to do if it does not use session, which is typical situation in a MVC application. If an application uses session, we need some extra work to make sure session not expired before ticket expires. Here we assume the session timeout value is equal to or greater than the ticket timeout value. We want to renew session before it expires as long as the ticket is not expired. We will modify the last step of the checking routine a little as
 * if the ticket’s remaining time is more than 2 minutes, close the popup if it is opened, **send an Ajax call to server to extend the session**, and wait till 2 minutes from current expiration time to check again
@@ -100,7 +100,8 @@ This modification does not change the frequency of our checking, it only adds At
   * if we find out the ticket has more then 2 minutes from expiration, it means the ticket got extended sometime after the last checking. We will send an Ajax to extend session. This call should not have side affect to extend ticket because the user may not work on this application is last checking and the ticket got extended just because he worked on another application. Luckily that would not happen because when the ticket got extended it must have less that half of TT remaining, which means it must got extended at least half of TT time after the ticket expiration time known at the last checking, then it still have more than half of TT time remaining in this checking. After this call again SE>=TE
 
 We should also expire session when ticket expires so no remnant is carry over when the current user or a new user login from the same browser. Unfortunately there is no ticket expiration event we can attach handler to, but we can still expire session in the following way:
-* when user gets to the login page, sign off form authentication and abandon session 
+* in the action that handles user log off, abandon session in addition to sign off forms authentication
+* when user gets to the login page, sign off forms authentication and abandon session 
 
 If the session timeout value is less than the ticket timeout value, I believe there is no proper way to extend session when needed without affecting the ticket expiration time.
 
