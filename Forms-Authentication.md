@@ -67,7 +67,8 @@ If the session timeout value is less than the ticket timeout value, I believe th
 
 ### FAQ
 
-In general a http module needs to be registered in web.config for it to be used in the web application, but then how come I do not find FormsAuthenticationModule mentioned in my web.config? It is registered in a root web.config (C:\Windows\Microsoft.NET\Framework\v4.0.30319\Config/web.config) that every web applications uses, for more details, see [https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered](https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered).
+* Question: In general a http module needs to be registered in web.config for it to be used in the web application, but then how come I do not find FormsAuthenticationModule mentioned in my web.config?
+* Answer: It is registered in a root web.config (C:\Windows\Microsoft.NET\Framework\v4.0.30319\Config/web.config) that every web applications uses, for more details, see [https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered](https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered).
 ```xml
 <httpModules>
     <add name="OutputCache" type="System.Web.Caching.OutputCacheModule"/>
@@ -76,7 +77,8 @@ In general a http module needs to be registered in web.config for it to be used 
     <add name="FormsAuthentication" type="System.Web.Security.FormsAuthenticationModule"/>
 ```
 
-We know that the forms authentication ticket gets extended only when user sends a request to server after half way through the expiration time. Exactly where does this logic implemented? It is implemented in the RenewTicketIfOld method of the [FormsAuthentication](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthentication.cs) class, which is called by the [FormsAuthenticationModule](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthenticationModule.cs) class in the handler (OnEnter->OnAuthentication) to the AuthenticateRequest event.
+* Question: We know that the forms authentication ticket gets extended only when user sends a request to server after half way through the expiration time. Exactly where does this logic implemented? 
+* Answer: It is implemented in the RenewTicketIfOld method of the [FormsAuthentication](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthentication.cs) class, which is called by the [FormsAuthenticationModule](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthenticationModule.cs) class in the handler (OnEnter->OnAuthentication) to the AuthenticateRequest event.
 ```C#
 public static FormsAuthenticationTicket RenewTicketIfOld(FormsAuthenticationTicket tOld) {
     if (tOld == null) return null;
@@ -105,7 +107,8 @@ public static FormsAuthenticationTicket RenewTicketIfOld(FormsAuthenticationTick
 }
 ```
 
-Say we have multiple applications share the same forms authentication ticket, the new expiration time when a ticket get renewed is based on the timeout setting of the application that initially creates the ticket, or the timeout setting of the application that renews this ticket? Based on the code of the RenewTicketIfOld method, it is based on the timeout setting of the application that initially creates the ticket.
+* Question: Say we have multiple applications share the same forms authentication ticket, the new expiration time when a ticket get renewed is based on the timeout setting of the application that initially creates the ticket, or the timeout setting of the application that renews this ticket? 
+* Answer: The code of the RenewTicketIfOld method shows that it is based on the timeout setting of the application that initially creates the ticket.
 
 
 ### Additional Readings
