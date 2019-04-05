@@ -17,7 +17,7 @@ In general a http module needs to be registered in web.config for it to be used 
     <add name="FormsAuthentication" type="System.Web.Security.FormsAuthenticationModule"/>
 ```
 
-We know the forms authentication ticket gets extended only when user sends a request to server after half way through the expiration time. Exactly where does this logic implemented? It is implemented in the RenewTicketIfOld method of the [FormsAuthentication](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthentication.cs) class, which is called by the [FormsAuthenticationModule](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthenticationModule.cs) class in the handler (OnEnter->OnAuthentication) to the AuthenticateRequest event.
+We know that the forms authentication ticket gets extended only when user sends a request to server after half way through the expiration time. Exactly where does this logic implemented? It is implemented in the RenewTicketIfOld method of the [FormsAuthentication](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthentication.cs) class, which is called by the [FormsAuthenticationModule](https://github.com/Microsoft/referencesource/blob/master/System.Web/Security/FormsAuthenticationModule.cs) class in the handler (OnEnter->OnAuthentication) to the AuthenticateRequest event.
 ```C#
 public static FormsAuthenticationTicket RenewTicketIfOld(FormsAuthenticationTicket tOld) {
     if (tOld == null) return null;
@@ -46,14 +46,16 @@ public static FormsAuthenticationTicket RenewTicketIfOld(FormsAuthenticationTick
 }
 ```
 
-Say we have multiple applications share the same form authentication ticket, the new expiration time when a ticket get renewed is based on the timeout setting of the application that initially create the ticket, or the timeout setting of the application that renews this ticket? Based on the code of the RenewTicketIfOld method, it is based on the timeout setting of the application that initially create the ticket.
+Say we have multiple applications share the same forms authentication ticket, the new expiration time when a ticket get renewed is based on the timeout setting of the application that initially creates the ticket, or the timeout setting of the application that renews this ticket? Based on the code of the RenewTicketIfOld method, it is based on the timeout setting of the application that initially creates the ticket.
 
-We want to display a warning to user before form authentication expires and give user a chance to extend the ticket. We need to consider there are multiple applications sharing the same ticket and running at the same time. Each may display their warning because it is not possible to display a warning on top of every window on certain machines. Then if user click the button on the warning, form authentication expiration time should be extended and all warnings should disappear. If we reach the ticket expiration time, all application should either go to the login screen or simple disappear depends if it the the application user login from.
+** Timeout Warning **
+
+We want to design a strategy to display a warning popup window to user before form authentication expires and give user a chance to extend the ticket. We need to consider there are multiple applications sharing the same ticket and running at the same time. Each may display their warning because it is not possible to display a warning on top of every window on certain machines. If the user clicks the button on the warning popup to indicate he wants to continue working on the application, the forms authentication expiration time should be extended and all warning popups should disappear. If we reach the ticket expiration time, all application should either display the login page or simple disappear depending on if it the the application user login from.
 
 Notice that in general, we cannot get cookie expiration time through javascript (from [here](https://stackoverflow.com/questions/4203225/how-to-get-cookies-expire-time), 
 > The browser is responsible for managing cookies, and the cookie's expiration time and date help the browser manage its store of cookies. Therefore, although you can read the name and value of a cookie, you cannot read the cookie's expiration date and time
 
-thus we need to store the form authentication expiration time as a separate cookie (say we call it expiration-time cookie). We can find that value from server side, then have a global filter that set that cookie in the OnActionExecuted method, see [https://stackoverflow.com/questions/6227222/how-do-i-add-a-cookie-for-every-visitor-to-my-asp-net-mvc-site|here], or better as an http application event handler since then it can be shared by both MVC and WebForm applications:
+thus we need to store the form authentication expiration time as a separate cookie (in the following we will call it the expiration-time cookie for convenience). We can find that value from server side, then have a global filter that set that cookie in the OnActionExecuted method, see [https://stackoverflow.com/questions/6227222/how-do-i-add-a-cookie-for-every-visitor-to-my-asp-net-mvc-site|here], or better o that in a http application event handler since then it can be shared by both MVC and WebForm applications:
 
 ```C#
 protected void Application_EndRequest(object sender, EventArgs e) {
@@ -75,8 +77,9 @@ protected void Application_EndRequest(object sender, EventArgs e) {
     }
 }
 ```
-Notice the client sends the ticket cookie in every request, but the server does not send back that cookie in every response. It only sends the ticket when initially creates it or when modifies it to extend expiration time. Thus we should only send the expiration-time ticket cookie when the response contains ticket cookie. Notice the way we check if ticket cookie exists in response, we cannot  heck directly if `Context.Response.Cookies[FormsAuthentication.FormsCookieName]` is null since that would create the cookie if it does not exist.
+Notice the client sends the ticket cookie to server in every request, but the server does not send back that cookie in every response. It only sends the ticket initially when creating it or when modifying it to extend its expiration time. Thus we should only set the expiration-time cookie when the response contains the ticket cookie. Notice the way we check if ticket cookie exists in response, we cannot check directly if `Context.Response.Cookies[FormsAuthentication.FormsCookieName]` is null since that would create the cookie if it does not exist.
 
+Our approach 
 When a page is (re-)loaded, we set up a timeout callback to say 2 minutes before the expiration time.  Then when the callback is called, check if there are still more than 2 minutes before the expiration. If yes, create a new timeout callback that would be called 2 minutes before the current expiration time value. If not, display a popup message, and check more frequently, say every one second, if ticket is extended or is expired. If user indicates to continue to work, make an ajax call to server to extend the expiration time, and the expiration-time cookie would be updated as well
 * if there are more than 2 minutes away, close the warning, and create a timeout callback to be called at 2 minutes before the expiration time
 * if there are no more than 2 minutes away, do nothing
