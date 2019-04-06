@@ -15,7 +15,7 @@ We want to design a strategy to handle forms authentication expiration. The goal
 Notice that in general, we cannot get cookie expiration time through javascript (from [here](https://stackoverflow.com/questions/4203225/how-to-get-cookies-expire-time)), 
 > The browser is responsible for managing cookies, and the cookie's expiration time and date help the browser manage its store of cookies. Therefore, although you can read the name and value of a cookie, you cannot read the cookie's expiration date and time
 
-thus we need to store the form authentication expiration time as a separate cookie (in the following we will call it the expiration-time cookie for convenience). We can find that value from server side when the ticket is created or updated, then have a global filter to set that cookie in the OnActionExecuted method, see [https://stackoverflow.com/questions/6227222/how-do-i-add-a-cookie-for-every-visitor-to-my-asp-net-mvc-site|here], or better do that in a http application event handler since then the code can be shared by both MVC and WebForm applications:
+thus we need to find it from server side and pass to the client side as a separate cookie (in the following we will call it expiration-time cookie for convenience). We can find that value from server side when the ticket is created or updated, then have a global filter to add it as a cookie in the OnActionExecuted method, see [https://stackoverflow.com/questions/6227222/how-do-i-add-a-cookie-for-every-visitor-to-my-asp-net-mvc-site|here], or better do that in a http application event handler since then the code can be shared by both MVC and WebForm applications:
 
 ```C#
 protected void Application_EndRequest(object sender, EventArgs e) {
