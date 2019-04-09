@@ -29,7 +29,7 @@ protected void Application_EndRequest(object sender, EventArgs e) {
         }
         else {
             var ticket = FormsAuthentication.Decrypt(tcookie.Value);
-            var cookie = new HttpCookie("ticketExpirationTime", ticket.Expiration.ToString());
+            var cookie = new HttpCookie("ticketExpirationTime", ticket.Expiration.ToString("MM/dd/yyyy hh:mm:ss.fff tt"));
             cookie.Path = ticket.CookiePath;
             if (ticket.IsPersistent) cookie.Expires = ticket.Expiration;
             this.Context.Response.Cookies.Add(cookie);
