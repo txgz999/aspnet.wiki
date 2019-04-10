@@ -67,7 +67,7 @@ If the session timeout value is less than the ticket timeout value, I believe th
 
 ### FAQ
 
-* Question: In general a http module needs to be registered in web.config for it to be used in the web application, but then how come I do not find FormsAuthenticationModule mentioned in my web.config?
+* Question: In general a http module needs to be registered in order to be used in a web application, but then how come I do not find FormsAuthenticationModule mentioned anywhere in the web.config file of my application?
 * Answer: It is registered in a machine-level web.config (C:\Windows\Microsoft.NET\Framework\v4.0.30319\Config/web.config) and thus available to every web application running in the classic pipeline mode, for more details, see [https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered](https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered).
 ```xml
 <httpModules>
@@ -76,7 +76,7 @@ If the session timeout value is less than the ticket timeout value, I believe th
     <add name="WindowsAuthentication" type="System.Web.Security.WindowsAuthenticationModule"/>
     <add name="FormsAuthentication" type="System.Web.Security.FormsAuthenticationModule"/>
 ```
-It is also available to very web application running in the integrated pipeline mode since it is regsitered in C:\Windows\System32\inetsrv\config\applicationHost.config:
+It is also available to very web application running in the integrated pipeline mode since it is registered in C:\Windows\System32\inetsrv\config\applicationHost.config:
 ```xml
 <system.webServer>
     <modules>
