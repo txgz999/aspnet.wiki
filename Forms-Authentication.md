@@ -70,20 +70,20 @@ At the beginning, as show above, I store the following value in the cookie:
 ```C#
 ticket.Expiration.ToString()
 ```
-then at the client side, I can easily get the ticket remaining time from
+then at the client side, I can easily get the ticket remaining time as follows
 ```javascript
 var ticketExpirationTime = $.cookie('ticketExpirationTime');
 var remainingMilliseconds = new Date(ticketExpirationTime) = new Date();
 ```
-but soon realized that that value does not include the milliseconds of ``ticket.Expiration``, which is one reason the ticket expires later than I thought. I tried to include the milliseconds in the cookie as:
+but soon I realized that that value does not include the millisecond part of ``ticket.Expiration``, which is one reason the ticket expires later than I thought. I tried to include the milliseconds in the cookie as:
 ```C#
 ticket.Expiration.ToString("MM/dd/yyyy hh:mm:ss.fff tt")
 ```
-but my javascript code have problem to understand such format (e.g. 04/09/2019 08:10:10.123 AM) in ``new Date`` and returns NaN. I found ``Date.parse`` can handle this value in Chrome, but not in IE. In IE we call do like
+but my javascript code have problem to understand such format (e.g. 04/09/2019 08:10:10.123 AM) in ``new Date`` and returns NaN. I found ``Date.parse`` can handle this value in Chrome, but not in IE. In IE we can do the following
 ```javascript
 Date.pase('04/09/2019 08:10:10.123 AM')
 ```
-but seems simply ignore the milliseconds part (e.g. 123). To support all browsers without any surprise, we better pass datetime as milliseconds instead as string.
+but it simply ignores the millisecond part (e.g. 123). To support all browsers without any surprise, we better pass datetime as milliseconds instead as string.
 
 ### FAQ
 
