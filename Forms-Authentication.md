@@ -73,13 +73,13 @@ ticket.Expiration.ToString()
 then at the client side, I can easily get the ticket remaining time as follows
 ```javascript
 var ticketExpirationTime = $.cookie('ticketExpirationTime');
-var remainingMilliseconds = new Date(ticketExpirationTime) = new Date();
+var remainingMilliseconds = new Date(ticketExpirationTime) - new Date();
 ```
 but soon I realized that that value does not include the millisecond part of ``ticket.Expiration``, which is one reason the ticket expires later than I thought. I tried to include the milliseconds in the cookie as:
 ```C#
 ticket.Expiration.ToString("MM/dd/yyyy hh:mm:ss.fff tt")
 ```
-but my javascript code have problem to understand such format (e.g. 04/09/2019 08:10:10.123 AM) in ``new Date`` and returns NaN. I found ``Date.parse`` can handle this value in Chrome, but not in IE. In IE we can do the following
+but my javascript code have problem to understand such format (e.g. 04/09/2019 08:10:10.123 AM) when passing to ``new Date`` and returns NaN. I found ``Date.parse`` can handle this value in Chrome, but not in IE. In IE we can do the following
 ```javascript
 Date.pase('04/09/2019 08:10:10.123 AM')
 ```
@@ -99,7 +99,7 @@ if (dt.Millisecond > 0) roundupdt = roundupdt.AddSeconds(1);
 var cookie = new HttpCookie("ticketExpirationTime", roundupdt.ToString());
 ```
 
-Another issue I realized is the ticket expiration time is regardng the server clock, set at server and check by server-side framework code, and thus we cannot simply compare this value with client clock to determine if ticket expires or not. We need to know the clock difference between browser and server. It is not possible to get the exact value of this difference, but we can easily get a upper bound of it: let server expose the server time in a method, then client make make an Ajax call to this method to get the server time and compare with the client time at the calling time. This is not exact the clock difference but an upper bound of the it (the difference of this upper bound and the exact difference is the time between the server executing the method and the client gets response). With this information we can be sure the ticket expires no later than when we think it expires:
+Another issue I realized is the ticket expiration time is regardng the server clock, set at server and check by server-side framework code, and thus we cannot simply compare this value with client clock to determine if ticket expires or not. We need to know the clock difference between browser and server. It is not possible to get the exact value of this difference, but we can easily get a upper bound of it: let server expose the server time in a method, then client makes an Ajax call to this method to get the server time back and compare it with the client time at the receiving time. This is not exact the clock difference but an upper bound of the it (the difference of this upper bound and the exact difference is the time between the server executing the method and the client gets response). With this information we can be sure the ticket expires no later than when we think it expires:
 ```C#
 public string GetServerTime() {
     return DateTime.Now.ToString();
@@ -138,7 +138,7 @@ var millisecondsRemaining = new Date(expirationTime) - new Date() + clockDiffere
         <add name="WindowsAuthentication" type="System.Web.Security.WindowsAuthenticationModule"/>
         <add name="FormsAuthentication" type="System.Web.Security.FormsAuthenticationModule"/>
 ```
-It is also available to very web application running in the integrated pipeline mode since it is registered in C:\Windows\System32\inetsrv\config\applicationHost.config:
+It is also available to every web application running in the integrated pipeline mode since it is registered in C:\Windows\System32\inetsrv\config\applicationHost.config:
 ```xml
 <system.webServer>
     <modules>
