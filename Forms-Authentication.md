@@ -83,7 +83,48 @@ but my javascript code have problem to understand such format (e.g. 04/09/2019 0
 ```javascript
 Date.pase('04/09/2019 08:10:10.123 AM')
 ```
-but it simply ignores the millisecond part (e.g. 123). To support all browsers without any surprise, we better pass datetime as milliseconds instead as string.
+but it simply ignores the millisecond part (e.g. 123). To support all browsers without any surprise, we better pass datetime as milliseconds instead as string. I tried to store the milliseconds after 1/1/1970:
+```C#
+Math.Ceiling((ticket.Expiration.ToUniversalTime() - new DateTime(1970, 1, 1)).TotalMilliseconds).ToString()
+```
+This is the total milliseconds from 1/1/1970 to the current UTC time. This value is comparable to the client side ``getTime`` call, so the remaining milliseconds can be found from
+```javascript
+var millisecondsRemaining = expirationTime - (new Date()).getTime();
+```
+It works fine except now it becomes hard to inspect the expiration time in debugging. Therefore I still prefer to store datetime value in cookie. The solution is to round the expiration time up to the next whole second:
+```C#
+var dt = ticket.Expiration;
+var roundupdt = new DateTime(dt.Year, dt.Month, dt.Day, dt.Hour, dt.Minute, dt.Second);
+if (dt.Millisecond > 0) roundupdt = roundupdt.AddSeconds(1);
+var cookie = new HttpCookie("ticketExpirationTime", roundupdt.ToString());
+```
+
+Another issue I realized is the ticket expiration time is regardng the server clock, set at server and check by server-side framework code, and thus we cannot simply compare this value with client clock to determine if ticket expires or not. We need to know the clock difference between browser and server. It is not possible to get the exact value of this difference, but we can easily get a upper bound of it: let server expose the server time in a method, then client make make an Ajax call to this method to get the server time and compare with the client time at the calling time. This is not exact the clock difference but an upper bound of the it (the difference of this upper bound and the exact difference is the time between the server executing the method and the client gets response). With this information we can be sure the ticket expires no later than when we think it expires:
+```C#
+public string GetServerTime() {
+    return DateTime.Now.ToString();
+}
+```
+```javascript
+var clockDifference = (function () {
+    var serverTime;
+    $.ajax({
+        url: serverTimeUrl,
+        type: 'get',
+        dataType: 'text',
+        async: false,
+        success: function (data) {
+            serverTime = new Date(data);
+        }
+    });
+    var clientTime = new Date();
+    return clientTime - serverTime;
+})();
+```
+We only need to call it once when we start the timeout monitoring. Then every time we check timeout, use that value to adjust the remaining time calculation:
+```javascript
+var millisecondsRemaining = new Date(expirationTime) - new Date() + clockDifference;
+```
 
 ### FAQ
 
