@@ -146,7 +146,6 @@ public class HelloImageHandler : IHttpHandler {
     }
 }
 ```
-
 Then we build it to a dll in the \bin subfolder: 
 ```
 csc /target:library /out:bin\HandlerTest.dll HelloImage.cs 
