@@ -184,7 +184,7 @@ The first step is relatively generic since it depends solely on the file extensi
 ### Http Handler Factory
 
 In the mapping inside the configuration file, a virtual path can be mapped to either a http handler or a http handler factory. A http handler factory is a class that can generate http handler instance. To be accurate, a http handler factory is a class that implements the IHttpHandlerFactory interface: 
-```
+```C#
 public interface System.Web.IHttpHandlerFactory {
     IHttpHandler GetHandler(HttpContext context, string requestType, 
         string url, string pathTranslated);
