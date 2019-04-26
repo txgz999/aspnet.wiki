@@ -6,7 +6,8 @@ First of all, the application pool that the web application uses can run either 
 
 1) integrated mode: all we need to do is add an entry to the system.webServer/handlers section:
 ```xml
-<add name="eee" path="*.eee" verb="*" type="MyHandlerTest.MyHandler, MyHandlerTest" preCondition="integratedMode"  />
+<add name="eee" path="*.eee" verb="*" 
+type="MyHandlerTest.MyHandler, MyHandlerTest" preCondition="integratedMode"  />
 ```
 where MyHandlerTest.dll resides in the bin folder of the application and MyHandlerTest.MyHandler is a handler class there. Then we can access it using the url like ``http://localhost/test.eee``. This can be done through IIS Manager as well: select the application, then choose "Handler Mappings" pane, then click "Add Managed Handler...". In the popup window there, remember to click the "Request Restrictions..." button, and uncheck "Invoke handler only if request is mapped to:".
 
@@ -22,25 +23,29 @@ This can also be done in IIS Manager: select the application, then choose "Handl
 
 In additional of using a handler in the bin folder, we can also use one registered in GAC, just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
 
-For details, see [https://support.microsoft.com/en-us/help/308001/how-to-create-an-asp-net-http-handler-by-using-visual-c-net|How To Create an ASP.NET HTTP Handler by Using Visual C# .NET]
+For details, see [How To Create an ASP.NET HTTP Handler by Using Visual C# .NET](https://support.microsoft.com/en-us/help/308001/how-to-create-an-asp-net-http-handler-by-using-visual-c-net).
 
-The approach above is not enough for ASP.NET applications, see the discussions [https://stackoverflow.com/questions/15261346/why-is-the-httphandler-not-running|here] and [https://forums.asp.net/t/1994102.aspx?Problems+using+Custom+HTTPHandler+in+MVC|here]. The reason is "MVC routing engine tries to map all requests to a controller". We can make the example to work by add the following line in the RegisterRoutes method in Global.asax.cs:
-{{{{ routes.IgnoreRoute("*.eee"); }}}}
+The approach above is not enough for ASP.NET applications, see the discussions [https://stackoverflow.com/questions/15261346/why-is-the-httphandler-not-running](https://stackoverflow.com/questions/15261346/why-is-the-httphandler-not-running) and [https://forums.asp.net/t/1994102.aspx?Problems+using+Custom+HTTPHandler+in+MVC](https://forums.asp.net/t/1994102.aspx?Problems+using+Custom+HTTPHandler+in+MVC%7Chere). The reason is "MVC routing engine tries to map all requests to a controller". We can make the example to work in a MVC application by add the following line in the RegisterRoutes method in Global.asax.cs:
+```C#
+routes.IgnoreRoute("*.eee");
+```
 But there already exists the following line there:
-{{{{ routes.IgnoreRoute("{resource}.axd/{*pathInfo}"); }}}}
-So if we want to map to a .axd path, then we do not need to do anything in Global.asax.cs, e.g.
-{{{{<esc> <add path="extendsession.axd" verb="*" type="MyHandlerTest.MyHandler, MyHandlerTest" /> </esc>}}}}
+```C# 
+routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
+```
+So if we want to map a handler to a .axd path, then we do not need to do anything in Global.asax.cs.
 
-=====Http Handler=====
+### Http Handler
+
 In the ASP.NET architecture, the http handler class is the class that is responsible for handling a user request, and generate response. It is a class that implements the IHttpHandler interface. 
-{{{{
+```C#
 public interface System.Web.IHttpHandler {
       void ProcessRequest(HttpContext context);
       bool IsReusable { get; }
 }
-}}}}
+```
 System.Web.UI.Page is just one such class. The following is a simple example: 
-{{{{
+```C#
 // HelloHandler.cs
 using System.Web;
 
@@ -54,12 +59,13 @@ public class HelloHandler : IHttpHandler {
         get { return true;}
     }
 }
-}}}}
+```
 There needs a linkage between a client request and the handler class. The following is one such linkage (built in the web.config of the web application) (assuming the code above is compiled into a HandlerTest.dll in the \bin subfolder of the application folder:
-{{{{<esc><httpHandlers>
+```xml
+<httpHandlers>
 	<add verb="*" path="Hello.aspx" type="HelloHandler, HandlerTest"/>
 </httpHandlers>
-</esc>}}}}
+```
 Once we have this linkage, a user can just send the following request through a web browser: 
 (((    http://localhost/Site040518/Hello.aspx?Name=Qiming )))
 and the browser would receive and show the response 
