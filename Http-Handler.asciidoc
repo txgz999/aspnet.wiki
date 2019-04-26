@@ -67,9 +67,9 @@ There needs a linkage between a client request and the handler class. The follow
 </httpHandlers>
 ```
 Once we have this linkage, a user can just send the following request through a web browser: 
->    http://localhost/Site040518/Hello.aspx?Name=Qiming 
+>    http://localhost/Site040518/Hello.aspx?Name=John 
 and the browser would receive and show the response 
->    Hello, Qiming 
+>    Hello, John 
 
 A handler class does not need to implement IHttpHandler interface directly. It can as well extend an existing implementation of IHttpHandler, such as the Page class. The Page class builds structure to the response stream for html content, therefore is good for complex web page. If we build the handler based on the Page class, we can utilize the Page's control tree and all the ASP.NET controls we are familiar with. The only thing lost is the web form and its designer support. 
 ```C#
@@ -115,7 +115,7 @@ public class Page1 : Page {
 
 A more interesting example is to display a dynamic-generated image. A static image requested directly as in 
 >   http://localhost/Test/HelloImage.gif 
-that may happen be to a "Hello Qiming" image. If we want this image be dynamically generated, then we can build a handler class that generates and sends the image as a byte array as follows:
+that may happen be to a "Hello John" image. If we want this image be dynamically generated, then we can build a handler class that generates and sends the image as a byte array as follows:
 ```C# 
 using System;
 using System.Web;
@@ -151,7 +151,7 @@ and finally create a linkage in the web.config:
 </httpHandlers>
 ```
 then we can request this image as follows: 
->    http://localhost/Test/HelloImage.aspx?name=Qiming
+>    http://localhost/Test/HelloImage.aspx?name=John
 
 ### URL Mapping
 How can a client request reach a compiled class? There are two physical boundaries: the web server (IIS) and the process that hosts the class (the ASP.NET worker process), i.e. the web server has to pass the request to the ASP.NET worker process, and the worker process has to pass the request to the class. 
@@ -211,13 +211,14 @@ We call an .aspx file a web form file, and an .ashx file a web handler file. The
 The web form file format goes further. It contains server-side control tags in a format similar to the html markup format. Therefore the ASP.NET runtime has to translate the markup tags to the source code before compiling it. Nevertheless it makes the creation of the handler easier, since the its content can be specified in a format that is closer to the format it will produce: HTML. 
 
 Here is an example of the web handler file (rewritten from the previous example): 
-```// Hello.ashx
+```C#
+// Hello.ashx
 <%@ WebHandler Language="C#" Class="Hello" %>
 using System.Web;
 
 public class Hello : IHttpHandler { 
     public void ProcessRequest (HttpContext context) {
-        <nowiki>string name = context.Request["Name"];</nowiki>
+        string name = context.Request["Name"];
         context.Response.Write("Hello, " + name);  
     }
 
@@ -227,9 +228,9 @@ public class Hello : IHttpHandler {
 }
 ```
 A client can just send the following request through a web browser: 
->    http://localhost/Site040518/Hello.ashx?Name=Qiming 
+>    http://localhost/Site040518/Hello.ashx?Name=John 
 and the server would return the response 
->    Hello, Qiming
+>    Hello, John
 
 Comparing to the original approach, we do not need the mapping setting anymore (since the mapping setting for web handler file is machine-wide) and no need to compile code, but the cost is we have to have the code wrapped in a web handler file and VS.NET 2002/2003 IDE has no special support to this file extension (i.e. it would open such file in a text editor instead of a code editor). But things can be better as we will see later. 
 
