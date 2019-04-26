@@ -1,5 +1,10 @@
 ### 4/25/2019
 
+ASP.NET Worker Process | Web Server (IIS)
+---------------------- | ----------------
+Http Handler | ISAPI Extension
+Http Module | ISAPI Filter
+
 It seems that setup http handler in IIS on my Windows 10 machine is quite different to what I knew before.
 
 First of all, the application pool that the web application uses can run either in the integrated pipeline mode or the classic pipeline mode, and the setting for http handler is different in these two situations:
