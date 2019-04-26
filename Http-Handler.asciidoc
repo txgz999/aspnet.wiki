@@ -121,7 +121,8 @@ A more interesting example is to display a dynamic-generated image. A static ima
 >   http://localhost/Test/HelloImage.gif 
 
 that may happen be to a "Hello John" image. If we want this image be dynamically generated, then we can build a handler class that generates and sends the image as a byte array as follows:
-```C# 
+
+```C#
 using System;
 using System.Web;
 using System.Drawing;
