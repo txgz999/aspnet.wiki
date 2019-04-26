@@ -117,7 +117,9 @@ public class Page1 : Page {
 ```
 
 A more interesting example is to display a dynamic-generated image. A static image requested directly as in 
+
 >   http://localhost/Test/HelloImage.gif 
+
 that may happen be to a "Hello John" image. If we want this image be dynamically generated, then we can build a handler class that generates and sends the image as a byte array as follows:
 ```C# 
 using System;
@@ -146,7 +148,9 @@ public class HelloImageHandler : IHttpHandler {
 ```
 
 Then we build it to a dll in the \bin subfolder: 
-> csc /target:library /out:bin\HandlerTest.dll HelloImage.cs 
+```
+csc /target:library /out:bin\HandlerTest.dll HelloImage.cs 
+```
 and finally create a linkage in the web.config: 
 ```xml
 <httpHandlers>
@@ -154,13 +158,17 @@ and finally create a linkage in the web.config:
 </httpHandlers>
 ```
 then we can request this image as follows: 
+
 >    http://localhost/Test/HelloImage.aspx?name=John
 
 ### URL Mapping
+
 How can a client request reach a compiled class? There are two physical boundaries: the web server (IIS) and the process that hosts the class (the ASP.NET worker process), i.e. the web server has to pass the request to the ASP.NET worker process, and the worker process has to pass the request to the class. 
 
 A client sends a request to the server by specifying a virtual path, say it is 
+
 >    /Test/HelloImage.aspx
+
 Based on the file extension mapping setting for the virtual directory, IIS finds which ISAPI extension should it passes the request to. In order for the request to go to the ASP.NET worker process, the file extension has to be mapped to the ISAPI extension for ASP.NET (aspnet_isapi.dll) 
 
 [imageauto||{UP}HttpHandler%2fappMapping1.jpg]
@@ -231,8 +239,11 @@ public class Hello : IHttpHandler {
 }
 ```
 A client can just send the following request through a web browser: 
+
 >    http://localhost/Site040518/Hello.ashx?Name=John 
+
 and the server would return the response 
+
 >    Hello, John
 
 Comparing to the original approach, we do not need the mapping setting anymore (since the mapping setting for web handler file is machine-wide) and no need to compile code, but the cost is we have to have the code wrapped in a web handler file and VS.NET 2002/2003 IDE has no special support to this file extension (i.e. it would open such file in a text editor instead of a code editor). But things can be better as we will see later. 
@@ -289,10 +300,8 @@ using System;
 using System.Web;
 using System.Drawing;
 
-public abstract class BaseHandler : IHttpHandler
-{ 
-    public void ProcessRequest (HttpContext context)
-    {
+public abstract class BaseHandler : IHttpHandler { 
+    public void ProcessRequest (HttpContext context) {
         HttpResponse response = context.Response;
         response.Write("<table border=1 width=90% cellpadding=10 cellspacing=10 ><tr><td colspan=2>");
         SendTop(response);
@@ -303,18 +312,15 @@ public abstract class BaseHandler : IHttpHandler
         response.Write("</td></tr></table>");
     }
 
-    public bool IsReusable
-    {
+    public bool IsReusable {
         get { return true;}
     }
 
-    protected virtual void SendTop(HttpResponse response)
-    {
+    protected virtual void SendTop(HttpResponse response) {
         response.Write("<H2>Test Inheritance</H2>");		
     }
 
-    protected virtual void SendLeft(HttpResponse response )
-    {
+    protected virtual void SendLeft(HttpResponse response ) {
         response.Write("<UL><LI>Item 1</LI><LI>Item 2</LI></UL>"); 
     }
 
@@ -322,19 +328,15 @@ public abstract class BaseHandler : IHttpHandler
 
 }
 
-public class DerivedHandler1 : BaseHandler
-{
-    protected override void SendRight(HttpResponse response )
-    {
+public class DerivedHandler1 : BaseHandler {
+    protected override void SendRight(HttpResponse response ) {
         response.Write("This is derived page 1<BR>");
         response.Write("<A HREF='Derived2.aspx'>Go to the derived page 2</A>");
     }
 }
 
-public class DerivedHandler2 : BaseHandler
-{
-    protected override void SendRight(HttpResponse response )
-    {
+public class DerivedHandler2 : BaseHandler {
+    protected override void SendRight(HttpResponse response ) {
         response.Write("This is derived page 2<BR>");
         response.Write("<A HREF='Derived1.aspx'>Go to the derived page 1</A>");
     }
@@ -362,23 +364,17 @@ When a request comes to the server, and a handler gets execution. The execution 
 
 ASP.NET worker process is one layer above the web server. The http handler is just the familiar ISAPI concept elevated to this layer: 
 
-{| border="1" align="center"
-! ASP.NET Worker Process !! Web Server (IIS) 
-|- 
-| Http Handler || ISAPI Extension 
-|- 
-| Http Module || ISAPI Filter 
-|}
+ASP.NET Worker Process | Web Server (IIS) 
+---------------------- | ---------------- 
+Http Handler | ISAPI Extension 
+Http Module | ISAPI Filter 
 
 ### Comparing with Java
 
-{| border="1" align="center"
-! ASP.NET !! Java 
-|- 
-| Web Handler || Servlet 
-|- 
-| Web Form || Java Server Page (JSP) 
-|}
+ASP.NET | Java 
+------- | ---- 
+Web Handler | Servlet 
+Web Form | Java Server Page (JSP) 
 
 ### Resources
 
