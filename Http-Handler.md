@@ -119,9 +119,9 @@ public class Page1 : Page {
 
 A more interesting example is to display a dynamic-generated image. A static image requested directly as in 
 
->   http://localhost/Test/HelloImage.gif 
+>   http://localhost/Test/HelloWorld.gif 
 
-that may happen be to a "Hello John" image. If we want this image be dynamically generated, then we can build a handler class that generates and sends the image as a byte array as follows:
+may happen be to a "Hello John" image. If we want this image be dynamically generated, then we may build a handler class that generates and sends the image as a byte array as follows:
 
 ```C#
 using System;
@@ -148,7 +148,7 @@ public class HelloImageHandler : IHttpHandler {
     }
 }
 ```
-Then we build it to a dll in the \bin subfolder: 
+Then we compile it to a dll in the \bin subfolder: 
 ```
 csc /target:library /out:bin\HandlerTest.dll HelloImage.cs 
 ```
@@ -223,7 +223,7 @@ The IIS can transfer a virtual path to a physical path, but that physical path d
 
 ### Web Handler File Format
 
-We call an .aspx file a web form file, and an .ashx file a web handler file. They are not handler class, but they are transferred to handler class by certain handler factory class. We can think of them as handler template file. The web handler file format is just a thin wrapper to the handler class source code. The only addition is a @ WebHandler directive at the top of the file informing the handler factory SimpleHandlerFactory of the language the source code is written and the name of the handler class (since there can be several classes in this file and they are not necessarily all handler classes), then the client can request this file directly and we do not even need to compile web handler file, just like we do to a web form file. When a client requests this file, the request goes to IIS, then to the ISAPI extension for ASP.NET, then to the ASP.NET worker process, then to the HttpRuntime class, then to the HttpApplicationFactory class, then to the HttpApplication class, and finally to the SimpleHandlerFactory class. SimpleHandlerFactory would find this .ashx file, compile the codes inside this file, and then call the ProcessRequest method of the http handler class in the compiled assembly. 
+We call an .aspx file a web form file, and an .ashx file a web handler file. They are not handler class, but they are transferred to handler class by certain handler factory class. We can think them as handler template files. The web handler file format is just a thin wrapper to the handler class source code. The only addition is a @ WebHandler directive at the top of the file informing the handler factory SimpleHandlerFactory of the language the source code is written and the name of the handler class (since there can be several classes in this file and they are not necessarily all handler classes), then the client can request this file directly and we do not even need to compile web handler file, just like we do to a web form file. When a client requests this file, the request goes to IIS, then to the ISAPI extension for ASP.NET, then to the ASP.NET worker process, then to the HttpRuntime class, then to the HttpApplicationFactory class, then to the HttpApplication class, and finally to the SimpleHandlerFactory class. SimpleHandlerFactory would find this .ashx file, compile the codes inside this file, and then call the ProcessRequest method of the http handler class in the compiled assembly. 
 
 The web form file format goes further. It contains server-side control tags in a format similar to the html markup format. Therefore the ASP.NET runtime has to translate the markup tags to the source code before compiling it. Nevertheless it makes the creation of the handler easier, since the its content can be specified in a format that is closer to the format it will produce: HTML. 
 
@@ -301,7 +301,7 @@ Then whenever a client requests an .aspx file, which does not exist on the serve
 
 ### Handler Inheritance
 
-As we have seen, web pages are really handlers on the server side. It is often that a large web site that may have many pages that have common parts and styles. It is naturally we would think on the sever side, we can abstract the common page features into a base handler, then the handler for each concrete page can be a derived class for that base class. The following is one such example. In this example, we assume this web sites has many pages that have common top and left pane, and only the content in the right pane is different. 
+As we have seen, web pages are really handlers on the server side. Often a large web site has many pages that share common parts and styles. It is natural that we would imagine that on the sever side we can abstract the common page features into a base handler, then the handler for each concrete page can be a derived class for that base class. The following is one such example. In this example, we assume this web sites has many pages that have common top and left pane, and only the content in the right pane is different. 
 ```C#
 using System;
 using System.Web;
