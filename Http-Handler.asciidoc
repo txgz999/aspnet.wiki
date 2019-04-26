@@ -23,7 +23,7 @@ This can also be done in IIS Manager: select the application, then choose "Handl
 
 In additional of using a handler in the bin folder, we can also use one registered in GAC, just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
 
-For details, see [How To Create an ASP.NET HTTP Handler by Using Visual C# .NET](https://support.microsoft.com/en-us/help/308001/).
+For details, see https://support.microsoft.com/en-us/help/308001/how-to-create-an-asp-net-http-handler-by-using-visual-c-net.
 
 The approach above is not enough for ASP.NET applications, see the discussions [https://stackoverflow.com/questions/15261346/why-is-the-httphandler-not-running](https://stackoverflow.com/questions/15261346/why-is-the-httphandler-not-running) and [https://forums.asp.net/t/1994102.aspx?Problems+using+Custom+HTTPHandler+in+MVC](https://forums.asp.net/t/1994102.aspx?Problems+using+Custom+HTTPHandler+in+MVC). The reason is "MVC routing engine tries to map all requests to a controller". We can make the example to work in a MVC application by add the following line in the RegisterRoutes method in Global.asax.cs:
 ```C#
