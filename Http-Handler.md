@@ -35,7 +35,7 @@ But there already exists the following line there:
 ```C# 
 routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
 ```
-So if we want to map a handler to a .axd path, then we do not need to do anything in Global.asax.cs.
+which means if we want to map a handler to a .axd path, then we do not need to do anything in Global.asax.cs.
 
 ### Http Handler
 
