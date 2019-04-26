@@ -172,8 +172,9 @@ A client sends a request to the server by specifying a virtual path, say it is
 
 Based on the file extension mapping setting for the virtual directory, IIS finds which ISAPI extension should it passes the request to. In order for the request to go to the ASP.NET worker process, the file extension has to be mapped to the ISAPI extension for ASP.NET (aspnet_isapi.dll) 
 
-[imageauto||{UP}HttpHandler%2fappMapping1.jpg]
-[imageauto||{UP}HttpHandler%2fappMapping2.jpg]
+https://raw.githubusercontent.com/txgz999/aspnet/master/httphandler/appMapping1.jpg
+
+https://raw.githubusercontent.com/txgz999/aspnet/master/httphandler/appMapping2.jpg
 
 Under the default setting, the file extensions .asax, .ascx, .ashx, .asmx, .aspx, .axd, .config, .cs, .config, .java, .jsl, .licx, .rem, .resources, .resx, .soap, .vb, .vbproj, .vjsproj, .vsdisco, and .webinfo are mapped to the ISAPI extension for ASP.NET. Once the ASP.NET worker process gets the request. It would find a managed class that is either a http handler or a http handler factory to handle it based on the handler mapping in some configuration file. The mappings we showed above build the link from the path to the handler. 
 
