@@ -1,8 +1,8 @@
 ### 4/25/2019
 
-It seems that setup http handler in IIS on my Windows 10 machine is quite different to what I knew before.
+It seems that setting up http handlers in IIS on my Windows 10 machine is quite different to what I knew before.
 
-First of all, the application pool that the web application uses can run either in the integrated pipeline mode or the classic pipeline mode, and the setting for http handler is different in these two situations:
+First of all, the application pool that the web application uses can run either in the integrated pipeline mode or the classic pipeline mode, and the setting for http handlers is different in these two situations:
 
 1) integrated mode: all we need to do is add an entry to the system.webServer/handlers section:
 ```xml
@@ -12,7 +12,7 @@ type="MyHandlerTest.MyHandler, MyHandlerTest" preCondition="integratedMode"  />
 where MyHandlerTest.dll resides in the bin folder of the application and MyHandlerTest.MyHandler is a handler class there. Then we can access it using the url like ``http://localhost/test.eee``. This can be done through IIS Manager as well: select the application, then choose "Handler Mappings" pane, then click "Add Managed Handler...". In the popup window there, remember to click the "Request Restrictions..." button, and uncheck "Invoke handler only if request is mapped to:".
 
 
-2) classic mode: we need to add an entry in system.web/httpHandlers section:
+2) classic mode: we need to add an entry to the system.web/httpHandlers section:
 ```xml
 <add path="*.eee" verb="*" type="MyHandlerTest.MyHandler, MyHandlerTest" />
 ```
@@ -22,12 +22,12 @@ as well as a module mapping (similar to Url mapping in the old time) in system.w
 ```
 This can also be done in IIS Manager: select the application, then choose "Handler Mappings" pane, then click "Add Module Mapping...".
 
-In additional of using a handler in the bin folder, we can also use one registered in GAC, just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
+In addition of using a handler in the bin folder, we can also use one registered in GAC, just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
 
 For details, see [How To Create an ASP.NET HTTP Handler by Using Visual C# .NET
 ](https://support.microsoft.com/en-us/help/308001/how-to-create-an-asp-net-http-handler-by-using-visual-c-net).
 
-The approach above is not enough for ASP.NET applications, see the discussions https://stackoverflow.com/questions/15261346/why-is-the-httphandler-not-running and https://forums.asp.net/t/1994102.aspx?Problems+using+Custom+HTTPHandler+in+MVC. The reason is "MVC routing engine tries to map all requests to a controller". We can make the example to work in a MVC application by add the following line in the RegisterRoutes method in Global.asax.cs:
+The approach above is not enough for ASP.NET applications, see the discussion https://stackoverflow.com/questions/15261346/why-is-the-httphandler-not-running and https://forums.asp.net/t/1994102.aspx?Problems+using+Custom+HTTPHandler+in+MVC. The reason is "MVC routing engine tries to map all requests to a controller". We can make the example to work in a MVC application by add the following line in the RegisterRoutes method in Global.asax.cs:
 ```C#
 routes.IgnoreRoute("*.eee");
 ```
