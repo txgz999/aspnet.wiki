@@ -11,6 +11,7 @@ type="MyHandlerTest.MyHandler, MyHandlerTest" preCondition="integratedMode"  />
 ```
 where MyHandlerTest.dll resides in the bin folder of the application and MyHandlerTest.MyHandler is a handler class there. Then we can access it using the url like ``http://localhost/test.eee``. This can be done through IIS Manager as well: select the application, then choose "Handler Mappings" pane, then click "Add Managed Handler...". In the popup window there, remember to click the "Request Restrictions..." button, and uncheck "Invoke handler only if request is mapped to:".
 
+
 2) classic mode: we need to add an entry in system.web/httpHandlers section:
 ```xml
 <add path="*.eee" verb="*" type="MyHandlerTest.MyHandler, MyHandlerTest" />
