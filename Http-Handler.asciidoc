@@ -38,6 +38,11 @@ So if we want to map a handler to a .axd path, then we do not need to do anythin
 
 ### Http Handler
 
+ASP.NET Worker Process | Web Server (IIS)
+---------------------- | ----------------
+Http Handler | ISAPI Extension
+Http Module | ISAPI Filter
+
 In the ASP.NET architecture, the http handler class is the class that is responsible for handling a user request, and generate response. It is a class that implements the IHttpHandler interface. 
 ```C#
 public interface System.Web.IHttpHandler {
@@ -69,7 +74,7 @@ There needs a linkage between a client request and the handler class. The follow
 ```
 Once we have this linkage, a user can just send the following request through a web browser: 
 
->    http://localhost/Site040518/Hello.aspx?Name=John 
+>    http://localhost/Test/Hello.aspx?Name=John 
 
 and the browser would receive and show the response 
 
@@ -245,7 +250,7 @@ public class Hello : IHttpHandler {
 ```
 A client can just send the following request through a web browser: 
 
->    http://localhost/Site040518/Hello.ashx?Name=John 
+>    http://localhost/Test/Hello.ashx?Name=John 
 
 and the server would return the response 
 
