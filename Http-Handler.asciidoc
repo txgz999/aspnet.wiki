@@ -1,21 +1,26 @@
-=====4/25/2019=====
-It seems that setup handler in IIS10 on my Windows 10 machine is quite different to what I knew before.
+### 4/25/2019
+
+It seems that setup http handler in IIS on my Windows 10 machine is quite different to what I knew before.
 
 First of all, the application pool that the web application uses can run either in the integrated pipeline mode or the classic pipeline mode, and the setting for http handler is different in these two situations:
 
-1) integrated mode: all we need to do is add an entry in system.webServer/handlers section:
-{{{{<esc> <add name="eee" path="*.eee" verb="*" type="MyHandlerTest.MyHandler, MyHandlerTest" preCondition="integratedMode"  /> </esc>}}}}
-where MyHandlerTest.dll resides in the bin folder of the application and MyHandlerTest.MyHandler is a handler class there. Then we can access it using the url like the following:
-{{{{http://localhost/test.eee }}}}
-This can be done through IIS Manager as well: select the application, then choose "Handler Mappings" pane, then click "Add Managed Handler...". In the popup window there, remember to click the "Request Restrictions..." button, and uncheck "Invoke handler only if request is mapped to:".
+1) integrated mode: all we need to do is add an entry to the system.webServer/handlers section:
+```xml
+<add name="eee" path="*.eee" verb="*" type="MyHandlerTest.MyHandler, MyHandlerTest" preCondition="integratedMode"  />
+```
+where MyHandlerTest.dll resides in the bin folder of the application and MyHandlerTest.MyHandler is a handler class there. Then we can access it using the url like ``http://localhost/test.eee``. This can be done through IIS Manager as well: select the application, then choose "Handler Mappings" pane, then click "Add Managed Handler...". In the popup window there, remember to click the "Request Restrictions..." button, and uncheck "Invoke handler only if request is mapped to:".
 
 2) classic mode: we need to add an entry in system.web/httpHandlers section:
-{{{{<esc> <add path="*.eee" verb="*" type="MyHandlerTest.MyHandler, MyHandlerTest" /> </esc>}}}}
-then we need to add a module mapping (similar to Url mapping in the old time) in system.webServer/handlers section:
-{{{{<esc> <add name="eeemapping" path="*.eee" verb="*" modules="IsapiModule" scriptProcessor="C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_isapi.dll" resourceType="Unspecified" preCondition="classicMode,runtimeVersionv4.0,bitness64" /> </esc>}}}}
+```xml
+<add path="*.eee" verb="*" type="MyHandlerTest.MyHandler, MyHandlerTest" />
+```
+as well as a module mapping (similar to Url mapping in the old time) in system.webServer/handlers section:
+```xml
+<add name="eeemapping" path="*.eee" verb="*" modules="IsapiModule" scriptProcessor="C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_isapi.dll" resourceType="Unspecified" preCondition="classicMode,runtimeVersionv4.0,bitness64" />
+```
 This can also be done in IIS Manager: select the application, then choose "Handler Mappings" pane, then click "Add Module Mapping...".
 
-We can also use a handler registered in GAC, just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
+In additional of using a handler in the bin folder, we can also use one registered in GAC, just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
 
 For details, see [https://support.microsoft.com/en-us/help/308001/how-to-create-an-asp-net-http-handler-by-using-visual-c-net|How To Create an ASP.NET HTTP Handler by Using Visual C# .NET]
 
