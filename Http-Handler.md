@@ -120,7 +120,7 @@ public class Page1 : Page {
 
 A more interesting example is to display a dynamic-generated image. A static image requested directly as in 
 
->   http://localhost/Test/HelloWorld.gif 
+>   ``http://localhost/Test/HelloWorld.gif``
 
 may happen be to a "Hello John" image. If we want this image be dynamically generated, then we may build a handler class that generates and sends the image as a byte array as follows:
 
@@ -161,7 +161,7 @@ and finally create a linkage in the web.config:
 ```
 then we can request this image as follows: 
 
->    http://localhost/Test/HelloImage.aspx?name=John
+>    ``http://localhost/Test/HelloImage.aspx?name=John``
 
 ### URL Mapping
 
