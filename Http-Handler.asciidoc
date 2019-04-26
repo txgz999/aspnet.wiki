@@ -178,8 +178,10 @@ Based on the file extension mapping setting for the virtual directory, IIS finds
 Under the default setting, the file extensions .asax, .ascx, .ashx, .asmx, .aspx, .axd, .config, .cs, .config, .java, .jsl, .licx, .rem, .resources, .resx, .soap, .vb, .vbproj, .vjsproj, .vsdisco, and .webinfo are mapped to the ISAPI extension for ASP.NET. Once the ASP.NET worker process gets the request. It would find a managed class that is either a http handler or a http handler factory to handle it based on the handler mapping in some configuration file. The mappings we showed above build the link from the path to the handler. 
 
 In summary, in general the linkage between the request and the http handler class is built in two stages: 
+
 * The mapping from the virtual path to aspnet_isapi.dll based on the file extension 
 * The mapping from the virtual path to the handler class in a configuration file 
+
 The first step is relatively generic since it depends solely on the file extension, and it may be omitted if such mapping for the file extension exists in the default setting (such as .aspx and .ashx) on the web server level. 
 
 ### Http Handler Factory
@@ -196,8 +198,10 @@ public interface System.Web.IHttpHandlerFactory {
 A http handler class (in the compiled form) has a disadvantage that we need to set a handler mapping to a URL explicitly in the configuration file. An alternative approach that does not have such disadvantage is to set the mapping for the http handler factory (in the compiled form) to a URL group (say all virtual paths with certain file extension). Why a handler factory is better than a handler for this purpose? Why can't we just let a handler do whatever the handler factory does? Yes, the interface of the handler factory really has no fundamental difference over a handler, but the important thing is if the handler is found by the handler factory, then the handler class does not even need to be exist. The handler factor can create a handler class and instantiate it when the factory needs a handler. ASP.NET framework already provides a few such generic handler factory classes, and we can introduce more. 
 
 Since the introduction of the handler factory frees the requirement of the existence of the handler class in compiled form, a handler can be persistent in many ways, such as 
+
 * in a source code 
 * in some script format that can be translated to source code 
+
 and it is naturally to have such persistent files to be associated to the URL. File extensions .ashx and .aspx represent two such persistent format. 
 
 Under the default setting in machine.config, a request for an .aspx or an .ashx file would be handled by the PageHandlerFactory class and the SimpleHandlerFactory class, respectively: 
@@ -273,6 +277,7 @@ In this way, we separate the web handler file (which becomes dummy file) from th
 ### Customer Handler
 
 We can have our own handlers or handler factories. There are few decisions we have to make: 
+
 * Do we want to create the handler as a text file or as a compiled class? If text file, then it needs an associated compiled handler factory class 
 * For handler in text format, should we let it be the physical path corresponding to the virtual path of the request? It does not need to be that way, but it is better to be this way since it helps to simplify the understanding a little, and is the case for both .aspx and .ashx 
 * Which file extension to choose, since we need IIS to map this extension to aspnet_isapi.dll? If we use the existing file extensions associated with aspnet_isapi.dll, then we have to alter the common usage for such file extension. If we choose a new file extension, then we have to map this file extension to aspnet_isapi.dll in IIS 
@@ -345,6 +350,7 @@ public class DerivedHandler2 : BaseHandler {
 ```
 
 Although this approach follows OOP philosophy well, it has two disadvantages: 
+
 * The VS IDE does not have design-time support for arbitrary handlers except aspx and ascx files. The best we can do is to have the design-time support for the common parts by wrapping them into ASP.NET user controls (.ascx files) 
 * Such inheritance only exists on the server. The similarity of the web pages rendered to clients are not utilized on the client side. For example, when we switch from one page to another page, the browser would load the whole page, although the common part are the same and has no need to reload. The browser is not smart enough to avoiding reloading be examining the content of the new page and comparing with the old page. the browser would simply discard the old page, and load the new page. In order to use the similarity of pages on the client side, we need to rely on DOM and XMLHTTPRequest 
 
@@ -355,6 +361,7 @@ IIS maps a URL to a web server file path based on the virtual path to physical p
 Let us consider a database-driven web application. Usually there is one html file on the server with static content for one URL. The counterpart for dynamic web page is the asp page. The main purpose of a html file is to hold data, while asp file contains only a database connection since the data are stored in database. Such connection is generic enough and is not page level feature. But the limitation of asp engine forces us to have one asp page for each URL. This is a deficiency the using of asp for database-driven web site has. 
 
 We can see this fact more clearly when comparing with a non-database-driven web site. Such site would contain many html files, each for one web page. Furthermore a html file can be replaced with a xml file to hold data and a xsl file to hold page layout. Since the layout is independent to the data, several xml files can share one xsl file. In this way, each web page is backed up by a xml file (such data is page-specific) and a layout file, which is shared by web pages with the similar style. Now let us consider their counterparts in a database-driven web site. The xml file becomes asp file. The asp file contains the information of what data to fetch and how they are fetched, but only the first part is page-specific and moreover it is just a query or a stored procedure. Therefore except the query/stored procedure information, nothing else on the asp file should be page-specific. A much better solution using ASP.NET technology is 
+
 * has many xml files, one for each web page, to store data-related (query/stored procedure) information 
 * has much fewer xsl files to specific page layout 
 * has much fewer handler classes to fetch data based on the xml file 
