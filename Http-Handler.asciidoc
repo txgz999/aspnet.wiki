@@ -364,15 +364,17 @@ When a request comes to the server, and a handler gets execution. The execution 
 
 ASP.NET worker process is one layer above the web server. The http handler is just the familiar ISAPI concept elevated to this layer: 
 
-ASP.NET Worker Process | Web Server (IIS) 
-Http Handler | ISAPI Extension 
-Http Module | ISAPI Filter 
+ASP.NET Worker Process | Web Server (IIS)
+---------------------- | ----------------
+Http Handler | ISAPI Extension
+Http Module | ISAPI Filter
 
 ### Comparing with Java
 
-ASP.NET | Java 
-Web Handler | Servlet 
-Web Form | Java Server Page (JSP) 
+ASP.NET | Java
+------- | ----
+Web Handler | Servlet
+Web Form | Java Server Page (JSP)
 
 ### Resources
 
