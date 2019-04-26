@@ -247,7 +247,7 @@ public class Hello : IHttpHandler {
 ```
 A client can just send the following request through a web browser: 
 
->    http://localhost/Test/Hello.ashx?Name=John 
+>    ``http://localhost/Test/Hello.ashx?Name=John``
 
 and the server would return the response 
 
