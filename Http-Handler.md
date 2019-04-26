@@ -291,7 +291,7 @@ The following is an example of settings in the configuration (can be the web.con
 This setting assures that if the ASP.NET worker process gets a request for MyPage.MyExt, it would call the MyNameSpace.MyClass class in the MyDll assembly, where MyNameSpace.MyClass implments either the IHttpHandler interface or the IHttpHandlerFactory interface class, and MyPage.MyExt is a virtual page the web client can request for, and need not necessarily correspond to a physical file on the web server. We also have to map the file extension .MyExt to aspnet_isapi.dll in IIS. 
 
 We can also reuse the file extension associated with aspnet_isapi.dll in IIS already. Let's use .aspx as an example. Although the default behavior is the request is passed to System.Web.UI.PageHandlerFactory that would dynamically compile the file requested and pass the request to it, we can override the default setting in the configuration file to let our http handler to handle the request: 
-```zml
+```xml
 <httpHandlers>
     <add verb="*" path="*.aspx" type="SqlWebTest.RequestHandler, SqlWebTest"/>
 </httpHandlers>
