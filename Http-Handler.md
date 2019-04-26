@@ -70,7 +70,7 @@ There needs a linkage between a client request and the handler class. The follow
 ```
 Once we have this linkage, a user can just send the following request through a web browser: 
 
->    http://localhost/Test/Hello.aspx?Name=John 
+>    ``http://localhost/Test/Hello.aspx?Name=John``
 
 and the browser would receive and show the response 
 
