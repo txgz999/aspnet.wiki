@@ -65,6 +65,10 @@ We should also expire session when ticket expires so no remnant is carried over 
 
 If the session timeout value is less than the ticket timeout value, I believe there is no proper way to extend session when needed without affecting the ticket expiration time.
 
+### Extend Session
+
+In the last section, we mentioned the need to make an Ajax call to extend session. How can we achieve that? Notice session is specific to each application, and thus this call has to be a request to a resource with an individual application. Is is possible we can make it to happen without modifying every application? The solution is to use http handler. The handler is implemented in a separate assembly, then add through configuration to each application. We can also add it in the machine level, then it is available to each application.
+
 ### Ticket-Expiration-Time Cookie Revisit
 At the beginning, as show above, I store the following value in the cookie:
 ```C#
