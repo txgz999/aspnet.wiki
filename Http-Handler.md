@@ -25,7 +25,12 @@ This can also be done in IIS Manager: select the application, then choose "Handl
 
 In addition of using a handler in the bin folder, we can also use one registered in GAC, just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
 
-If we want to map a handler to a path ends with .axd in an application running in the classic mode, then there is no need to add a module mapping since it already exists in machine level at web.config:
+If we want to map a handler to a path ends with .axd in an application running in the classic mode, then there is no need to add a module mapping since it already exists in machine level at C:\Windows\System32\inetsrv\config\web.config:
+```xml
+<add name="AXD-ISAPI-4.0_64bit" path="*.axd" verb="GET,HEAD,POST,DEBUG" modules="IsapiModule" 
+scriptProcessor="C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_isapi.dll"
+preCondition="classicMode,runtimeVersionv4.0,bitness64" responseBufferLimit="0" />
+```
 
 For additional details, see [How To Create an ASP.NET HTTP Handler by Using Visual C# .NET
 ](https://support.microsoft.com/en-us/help/308001/how-to-create-an-asp-net-http-handler-by-using-visual-c-net).
