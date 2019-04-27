@@ -11,7 +11,6 @@ type="MyHandlerTest.MyHandler, MyHandlerTest" preCondition="integratedMode"  />
 ```
 where MyHandlerTest.dll resides in the bin folder of the application and MyHandlerTest.MyHandler is a handler class there. Then we can access it using the url like ``http://localhost/test.eee``. This can be done through IIS Manager as well: select the application, then choose "Handler Mappings" pane, then click "Add Managed Handler...". In the popup window there, remember to click the "Request Restrictions..." button, and uncheck "Invoke handler only if request is mapped to:".
 
-
 2) classic mode: we need to add an entry to the system.web/httpHandlers section:
 ```xml
 <add path="*.eee" verb="*" type="MyHandlerTest.MyHandler, MyHandlerTest" />
@@ -26,7 +25,9 @@ This can also be done in IIS Manager: select the application, then choose "Handl
 
 In addition of using a handler in the bin folder, we can also use one registered in GAC, just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
 
-For details, see [How To Create an ASP.NET HTTP Handler by Using Visual C# .NET
+If we want to map a handler to a path ends with .axd in an application running in the classic mode, then there is no need to add a module mapping since it already exists in machine level at web.config:
+
+For additional details, see [How To Create an ASP.NET HTTP Handler by Using Visual C# .NET
 ](https://support.microsoft.com/en-us/help/308001/how-to-create-an-asp-net-http-handler-by-using-visual-c-net).
 
 The approach above is not enough for ASP.NET applications, see the discussion https://stackoverflow.com/questions/15261346/why-is-the-httphandler-not-running and https://forums.asp.net/t/1994102.aspx?Problems+using+Custom+HTTPHandler+in+MVC. The reason is "MVC routing engine tries to map all requests to a controller". We can make the example to work in a MVC application by add the following line in the RegisterRoutes method in Global.asax.cs:
