@@ -18,7 +18,8 @@ where MyHandlerTest.dll resides in the bin folder of the application and MyHandl
 ```
 as well as a module mapping (similar to Url mapping in the old time) in system.webServer/handlers section:
 ```xml
-<add name="eeemapping" path="*.eee" verb="*" modules="IsapiModule" scriptProcessor="C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_isapi.dll" resourceType="Unspecified" preCondition="classicMode,runtimeVersionv4.0,bitness64" />
+<add name="eeemapping" path="*.eee" verb="*" modules="IsapiModule" scriptProcessor="C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_isapi.dll" 
+resourceType="Unspecified" preCondition="classicMode,runtimeVersionv4.0,bitness64" />
 ```
 This can also be done in IIS Manager: select the application, then choose "Handler Mappings" pane, then click "Add Module Mapping...".
 
