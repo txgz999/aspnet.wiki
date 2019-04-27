@@ -39,7 +39,7 @@ which means if we want to map a handler to a .axd path, then we do not need to d
 
 ### Http Handler
 
-In the ASP.NET architecture, the http handler class is the class that is responsible for handling a user request, and generate response. It is a class that implements the IHttpHandler interface. 
+In the ASP.NET architecture, the http handler class is the class that is responsible for handling a http request, and generating response. It is a class that implements the IHttpHandler interface. 
 ```C#
 public interface System.Web.IHttpHandler {
       void ProcessRequest(HttpContext context);
@@ -68,7 +68,7 @@ There needs a linkage between a client request and the handler class. The follow
 	<add verb="*" path="Hello.aspx" type="HelloHandler, HandlerTest"/>
 </httpHandlers>
 ```
-Once we have this linkage, a user can just send the following request through a web browser: 
+Once we have this linkage, a user can just send the following request in a web browser: 
 
 >    ``http://localhost/Test/Hello.aspx?Name=John``
 
@@ -76,7 +76,7 @@ and the browser would receive and show the response
 
 >    Hello, John 
 
-A handler class does not need to implement IHttpHandler interface directly. It can as well extend an existing implementation of IHttpHandler, such as the Page class. The Page class builds structure to the response stream for html content, therefore is good for complex web page. If we build the handler based on the Page class, we can utilize the Page's control tree and all the ASP.NET controls we are familiar with. The only thing lost is the web form and its designer support. 
+A handler class does not need to implement IHttpHandler interface directly. It can as well extend an existing implementation of IHttpHandler, such as the Page class. The Page class builds structure to the response stream for html content, therefore is suitable for complex web page. If we build the handler based on the Page class, we can utilize the Page's control tree and all the ASP.NET controls we are familiar with. The only thing lost is the web form and its designer support. 
 ```C#
 using System;
 using System.Collections;
