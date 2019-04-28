@@ -29,11 +29,11 @@ gacutil /i C:\MyHandlerTest.dll
 ```
 Once we sign a dll and add it to GAC, we can find its PublicKeyToken by inspecting its folder name in GAC. For example, the folder name v4.0_1.0.0.0__a2ee9f6a81c095ab in C:\Windows\Microsoft.NET\assembly\GAC_MSIL\MyHandlerTest means the Version is 1.0.0.0 and the PublicKeyToken is a2ee9f6a81c095ab.
 
-The setting discussed above can be added to the web.config file at the application root folder, or can be added to the web.config file in the web server root folder (normally C:\inetpub\wwwroot). We can add add entries to support both pipeline modes in that single file if we add the following line in the system.webServer section:
+The setting discussed above can be added to the web.config file at the application root folder, or can be added to the web.config file in the web server root folder (normally C:\inetpub\wwwroot). We can add entries for both pipeline modes in that single file to support a web server having applications running in different pipeline mode as long as having the following line in the system.webServer section:
 ```xml
 <validation validateIntegratedModeConfiguration="false" />
 ```
-We can also add them to the machine level: the entries to support integrated mode should be added to the C:\Windows\System32\inetsrv\config\applicationHost.config file, and the entries to support classic mode should be added to the C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Config\web.config file.
+We can also add these entries to the machine level: the entries to support integrated mode should go to the C:\Windows\System32\inetsrv\config\applicationHost.config file, and the entries to support classic mode should go to the C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Config\web.config file.
 
 For additional details, see [How To Create an ASP.NET HTTP Handler by Using Visual C# .NET
 ](https://support.microsoft.com/en-us/help/308001/how-to-create-an-asp-net-http-handler-by-using-visual-c-net).
