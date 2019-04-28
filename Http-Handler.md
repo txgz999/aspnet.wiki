@@ -293,7 +293,7 @@ public class Hello : IHttpHandler { ...}
 
 In this way, we separate the web handler file (which becomes dummy file) from the handler class, so we have the handler class in its original source code file, and also get the VS.NET IDE support to the handler class back, and still have the runtime compilation feature. The overhead is a dummy web handler file, and we need one such file for each handler class. 
 
-### Customer Handler
+### Custom Handler
 
 We can have our own handlers or handler factories. There are few decisions we have to make: 
 
@@ -307,7 +307,7 @@ The following is an example of settings in the configuration (can be the web.con
     <add verb="GET" path="MyPage.MyExt" type="MyNameSpace.MyClass, MyDll"/>
 </httpHandlers>
 ```
-This setting assures that if the ASP.NET worker process gets a request for MyPage.MyExt, it would call the MyNameSpace.MyClass class in the MyDll assembly, where MyNameSpace.MyClass implments either the IHttpHandler interface or the IHttpHandlerFactory interface class, and MyPage.MyExt is a virtual page the web client can request for, and need not necessarily correspond to a physical file on the web server. We also have to map the file extension .MyExt to aspnet_isapi.dll in IIS. 
+This setting assures that if the ASP.NET worker process gets a request for MyPage.MyExt, it would call the MyNameSpace.MyClass class in the MyDll assembly, where MyNameSpace.MyClass implements either the IHttpHandler interface or the IHttpHandlerFactory interface, and MyPage.MyExt is a virtual page the web client can request for, and need not necessarily correspond to a physical file on the web server. We also have to map the file extension .MyExt to aspnet_isapi.dll in IIS. 
 
 We can also reuse the file extension associated with aspnet_isapi.dll in IIS already. Let's use .aspx as an example. Although the default behavior is the request is passed to System.Web.UI.PageHandlerFactory that would dynamically compile the file requested and pass the request to it, we can override the default setting in the configuration file to let our http handler to handle the request: 
 ```xml
