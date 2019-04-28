@@ -4,7 +4,7 @@ It seems that setting up http handlers in IIS on Windows 7 and Windows 10 machin
 
 First of all, the application pool that the web application uses can run in either the integrated pipeline mode or the classic pipeline mode, and the setting for http handlers is different in these two situations:
 
-1) integrated mode: all we need to do is add an entry to the system.webServer/handlers section:
+1) integrated mode: all we need to do is to add an entry to the system.webServer/handlers section:
 ```xml
 <add name="eee" path="*.eee" verb="*" 
 type="MyHandlerTest.MyHandler, MyHandlerTest" preCondition="integratedMode"  />
@@ -23,13 +23,13 @@ resourceType="Unspecified" preCondition="classicMode,runtimeVersionv4.0,bitness6
 ```
 This can also be done in IIS Manager: select the application, then choose "Handler Mappings" pane, then click "Add Module Mapping...".
 
-The assembly that contains http handlers can reside in the bin folder of the application, or it can reside in GAC, just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
+The assembly that contains http handlers can reside in the bin folder of the application, or in GAC: just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
 ```
 gacutil /i C:\MyHandlerTest.dll
 ```
 Once we sign a dll and add it to GAC, we can find its PublicKeyToken by inspecting its folder name in GAC. For example, the folder name v4.0_1.0.0.0__a2ee9f6a81c095ab in C:\Windows\Microsoft.NET\assembly\GAC_MSIL\MyHandlerTest means the Version is 1.0.0.0 and the PublicKeyToken is a2ee9f6a81c095ab.
 
-The setting discussed above can be added to the web.config file at the application root folder, or can be added to the web.config file in the web server root folder (normally C:\inetpub\wwwroot). We can add entries for both pipeline modes in that single file to support a web server having applications running in different pipeline mode as long as having the following line in the system.webServer section:
+The setting discussed above can be added to the web.config file at the application root folder, or to the web.config file in the web server root folder (normally C:\inetpub\wwwroot). We can add entries for both pipeline modes in that single file to support a web server having applications running in different pipeline mode as long as having the following line in the system.webServer section:
 ```xml
 <validation validateIntegratedModeConfiguration="false" />
 ```
@@ -43,7 +43,7 @@ The approach above is not enough for ASP.NET MVC applications, see the discussio
 routes.IgnoreRoute("*.eee");
 ```
 
-If we want to map a handler to a path ends with .axd in an application running in the classic mode, then there is no need to add a module mapping since it already exists in machine level at C:\Windows\System32\inetsrv\config\web.config:
+If we want to map a handler to a path ending with .axd in an application running in the classic mode, then there is no need to add a module mapping since it already exists in machine level at C:\Windows\System32\inetsrv\config\web.config:
 ```xml
 <add name="AXD-ISAPI-4.0_64bit" path="*.axd" verb="GET,HEAD,POST,DEBUG" modules="IsapiModule" 
 scriptProcessor="C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_isapi.dll"
