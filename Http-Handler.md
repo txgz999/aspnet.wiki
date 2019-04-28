@@ -9,7 +9,7 @@ First of all, the application pool that the web application uses can run in eith
 <add name="eee" path="*.eee" verb="*" 
 type="MyHandlerTest.MyHandler, MyHandlerTest" preCondition="integratedMode"  />
 ```
-where MyHandlerTest.dll resides in the bin folder of the application and MyHandlerTest.MyHandler is a handler class there. Then we can access it using the url like ``http://localhost/test.eee``. This can be done through IIS Manager as well: select the application, then choose "Handler Mappings" pane, then click "Add Managed Handler...". In the popup window there, remember to click the "Request Restrictions..." button, and uncheck "Invoke handler only if request is mapped to:".
+where MyHandlerTest.dll resides in the bin folder of the application and MyHandlerTest.MyHandler is a handler class there. This can be done through IIS Manager as well: select the application, then choose "Handler Mappings" pane, then click "Add Managed Handler...". In the popup window there, remember to click the "Request Restrictions..." button, and uncheck "Invoke handler only if request is mapped to:".
 
 2) classic mode: we need to add an entry to the system.web/httpHandlers section:
 ```xml
@@ -23,7 +23,25 @@ resourceType="Unspecified" preCondition="classicMode,runtimeVersionv4.0,bitness6
 ```
 This can also be done in IIS Manager: select the application, then choose "Handler Mappings" pane, then click "Add Module Mapping...".
 
-In addition of using a handler in the bin folder, we can also use one registered in GAC, just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
+The assembly that contains http handlers can reside in the bin folder of the application, or it can reside in GAC, just specify the full name of the assembly including Version, Culture, and PublicKeyToken, in the type attribute.
+```
+gacutil /i C:\MyHandlerTest.dll
+```
+Once we sign a dll and add it to GAC, we can find its PublicKeyToken by inspecting its folder name in GAC. For example, the folder name v4.0_1.0.0.0__a2ee9f6a81c095ab in C:\Windows\Microsoft.NET\assembly\GAC_MSIL\MyHandlerTest means the Version is 1.0.0.0 and the PublicKeyToken is a2ee9f6a81c095ab.
+
+The setting discussed above can be added to the web.config file at the application root folder, or can be added to the web.config file in the web server root folder (normally C:\inetpub\wwwroot). We can add add entries to support both pipeline modes in that single file if we add the following line in the system.webServer section:
+```xml
+<validation validateIntegratedModeConfiguration="false" />
+```
+We can also add them to the machine level: the entries to support integrated mode should be added to the C:\Windows\System32\inetsrv\config\applicationHost.config file, and the entries to support classic mode should be added to the C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Config\web.config file.
+
+For additional details, see [How To Create an ASP.NET HTTP Handler by Using Visual C# .NET
+](https://support.microsoft.com/en-us/help/308001/how-to-create-an-asp-net-http-handler-by-using-visual-c-net).
+
+The approach above is not enough for ASP.NET MVC applications, see the discussion https://stackoverflow.com/questions/15261346/why-is-the-httphandler-not-running and https://forums.asp.net/t/1994102.aspx?Problems+using+Custom+HTTPHandler+in+MVC. The reason is "MVC routing engine tries to map all requests to a controller". We can make the example to work in a MVC application by add the following line in the RegisterRoutes method in Global.asax.cs:
+```C#
+routes.IgnoreRoute("*.eee");
+```
 
 If we want to map a handler to a path ends with .axd in an application running in the classic mode, then there is no need to add a module mapping since it already exists in machine level at C:\Windows\System32\inetsrv\config\web.config:
 ```xml
@@ -31,19 +49,10 @@ If we want to map a handler to a path ends with .axd in an application running i
 scriptProcessor="C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_isapi.dll"
 preCondition="classicMode,runtimeVersionv4.0,bitness64" responseBufferLimit="0" />
 ```
-
-For additional details, see [How To Create an ASP.NET HTTP Handler by Using Visual C# .NET
-](https://support.microsoft.com/en-us/help/308001/how-to-create-an-asp-net-http-handler-by-using-visual-c-net).
-
-The approach above is not enough for ASP.NET applications, see the discussion https://stackoverflow.com/questions/15261346/why-is-the-httphandler-not-running and https://forums.asp.net/t/1994102.aspx?Problems+using+Custom+HTTPHandler+in+MVC. The reason is "MVC routing engine tries to map all requests to a controller". We can make the example to work in a MVC application by add the following line in the RegisterRoutes method in Global.asax.cs:
-```C#
-routes.IgnoreRoute("*.eee");
-```
-But there already exists the following line there:
+Moreover in normal situation that is no need to modify the RegisterRoutes method in MVC application for the .axd path, because the Global.asax.cs file generated by VS template already contains the following line there:
 ```C# 
 routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
 ```
-which means if we want to map a handler to a .axd path, then we do not need to do anything in Global.asax.cs.
 
 ### Http Handler
 
