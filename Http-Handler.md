@@ -1,4 +1,4 @@
-### 4/25/2019
+### Using Http Handler in IIS 7 and above
 
 It seems that setting up http handlers in IIS on Windows 7 and Windows 10 machines is quite different to what I knew long time ago.
 
