@@ -162,7 +162,7 @@ public class HelloImageHandler : IHttpHandler {
     }
 
     public bool IsReusable {
-        get { return true;}
+        get { return true; }
     }
 }
 ```
@@ -379,13 +379,13 @@ IIS maps a URL to a web server file path based on the virtual path to physical p
 
 Let us consider a database-driven web application. Usually there is one html file on the server with static content for one URL. The counterpart for dynamic web page is the asp page. The main purpose of a html file is to hold data, while asp file contains only a database connection since the data are stored in database. Such connection is generic enough and is not page level feature. But the limitation of asp engine forces us to have one asp page for each URL. This is a deficiency the using of asp for database-driven web site has. 
 
-We can see this fact more clearly when comparing with a non-database-driven web site. Such site would contain many html files, each for one web page. Furthermore a html file can be replaced with a xml file to hold data and a xsl file to hold page layout. Since the layout is independent to the data, several xml files can share one xsl file. In this way, each web page is backed up by a xml file (such data is page-specific) and a layout file, which is shared by web pages with the similar style. Now let us consider their counterparts in a database-driven web site. The xml file becomes asp file. The asp file contains the information of what data to fetch and how they are fetched, but only the first part is page-specific and moreover it is just a query or a stored procedure. Therefore except the query/stored procedure information, nothing else on the asp file should be page-specific. A much better solution using ASP.NET technology is 
+We can see this fact more clearly when comparing with a static non-database-driven web site. Such site would contain many html files, each for one web page. Furthermore a html file can be replaced with a xml file to hold data and a xsl file to hold page layout. Since the layout is independent to the data, several xml files can share one xsl file. In this way, each web page is derived from a xml file (such data is page-specific) and a layout file, which is shared by web pages with the similar style. Now let us consider their counterparts in a dynamic database-driven web site. The xml file becomes asp file. The asp file contains the information of what data to fetch and how they are fetched, but only the first part is page-specific and moreover it is just a query or a stored procedure. Therefore except the query/stored procedure information, nothing else on the asp file should be page-specific. A much better solution using ASP.NET technology is 
 
 * has many xml files, one for each web page, to store data-related (query/stored procedure) information 
 * has much fewer xsl files to specific page layout 
 * has much fewer handler classes to fetch data based on the xml file 
 
-When a request comes to the server, and a handler gets execution. The execution of the handler produces http content in the xml format that contains data, and it is sent with a xsl file. On the client side, these two file are merged to a html file to be displayed as a web page. 
+When a request comes to the server, a handler gets executed. The execution of the handler produces http content in the xml format that contains data, and it is sent with a xsl file. On the client side, these two files are merged to a html file to be displayed as a web page. 
 
 ### Comparing with ISAPI
 
