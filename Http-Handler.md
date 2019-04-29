@@ -2,7 +2,7 @@
 
 It seems that setting up http handlers in IIS on Windows 7 and Windows 10 machines is quite different to what I knew long time ago.
 
-First of all, the application pool that a web application uses can run in either the integrated pipeline mode or the classic pipeline mode, and the setting for http handlers is different in these two situations:
+First of all, the application pool that a web application uses can run in either the integrated pipeline mode or the classic pipeline mode, and the settings for http handlers in these two situations are quite different:
 
 1) integrated mode: all we need to do is to add an entry to the system.webServer/handlers section:
 ```xml
