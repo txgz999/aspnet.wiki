@@ -243,7 +243,7 @@ The IIS can transfer a virtual path to a physical path, but that physical path d
 
 We call an .aspx file a web form file, and an .ashx file a web handler file. They are not handler class, but they are transferred to handler class by certain handler factory class. We can think them as handler template files. The web handler file format is just a thin wrapper to the handler class source code. The only addition is a @ WebHandler directive at the top of the file informing the handler factory SimpleHandlerFactory of the language the source code is written and the name of the handler class (since there can be several classes in this file and they are not necessarily all handler classes), then the client can request this file directly and we do not even need to compile web handler file, just like we do to a web form file. When a client requests this file, the request goes to IIS, then to the ISAPI extension for ASP.NET, then to the ASP.NET worker process, then to the HttpRuntime class, then to the HttpApplicationFactory class, then to the HttpApplication class, and finally to the SimpleHandlerFactory class. SimpleHandlerFactory would find this .ashx file, compile the codes inside this file, and then call the ProcessRequest method of the http handler class in the compiled assembly. 
 
-The web form file format goes further. It contains server-side control tags in a format similar to the html markup format. Therefore the ASP.NET runtime has to translate the markup tags to the source code before compiling it. Nevertheless it makes the creation of the handler easier, since the its content can be specified in a format that is closer to the format it will produce: HTML. 
+The web form file format goes further. It contains server-side control tags in a format similar to the html markup format. Therefore the ASP.NET runtime has to translate the markup tags to the source code before compiling it. Nevertheless it makes the creation of the handler easier, since its content can be specified in a format that is closer to the format it will produce: HTML. 
 
 Here is an example of the web handler file (rewritten from the previous example): 
 ```C#
@@ -295,7 +295,7 @@ In this way, we separate the web handler file (which becomes dummy file) from th
 
 ### Custom Handler
 
-We can have our own handlers or handler factories. There are few decisions we have to make: 
+We can create our own handlers or handler factories. There are few decisions we have to make: 
 
 * Do we want to create the handler as a text file or as a compiled class? If text file, then it needs an associated compiled handler factory class 
 * For handler in text format, should we let it be the physical path corresponding to the virtual path of the request? It does not need to be that way, but it is better to be this way since it helps to simplify the understanding a little, and is the case for both .aspx and .ashx 
