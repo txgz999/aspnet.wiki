@@ -33,7 +33,9 @@ The setting discussed above can be added to the web.config file at the applicati
 ```xml
 <validation validateIntegratedModeConfiguration="false" />
 ```
-We can also add these entries to the machine level: the entries to support integrated mode should go to the C:\Windows\System32\inetsrv\config\applicationHost.config file, and the entries to support classic mode should go to the C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Config\web.config file.
+We can also add these entries to the machine level: the entries to support integrated mode should go to the C:\Windows\System32\inetsrv\config\applicationHost.config file, and the entries to support classic mode should go to the C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Config\web.config file. To make sure the handler set there is being used, better to add then to the beginning of the handler list.
+
+Notice that although the settings in web server root folder are inherited by each web application, the bin sub-folder of the web server root folder does not have special meaning in the sense that we cannot put handler there and use it in every web application.
 
 For additional details, see [How To Create an ASP.NET HTTP Handler by Using Visual C# .NET
 ](https://support.microsoft.com/en-us/help/308001/how-to-create-an-asp-net-http-handler-by-using-visual-c-net).
