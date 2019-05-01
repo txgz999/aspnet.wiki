@@ -37,7 +37,7 @@ protected void Application_EndRequest(object sender, EventArgs e) {
 Notice in classic ASP and ASP.NET, The `Request` and `Response` objects both have a property called `Cookies`, which makes cookie looks like symmetric in http request and http response. But actually there is a difference which can be seen better in the http level: in a http request, there is a header named Cookie, but in a http response, the header that contain cookies is named Set-Cookie, which indicates the fact that the client sends every cookie to server in every request, but the server does not send back every cookie in every response. It only sends the cookie initially when creating it or when modifying it. This is true to any cookie including ticket cookie. Thus we should only set the expiration-time cookie when the response contains the ticket cookie. Notice the way we check if ticket cookie exists in response, we cannot check directly if `Context.Response.Cookies[FormsAuthentication.FormsCookieName]` is null since that would create the cookie if it does not exist.
 
 Our approach is to check the ticket remaining time Periodically and act based on it. When ticket exists and not expired, we check every second to see
-* if the ticket already expired or missing, take user to login page
+* if the ticket already expired or is missing, take user to login page
 * if the ticket is going to expire in 2 minutes, display the warning popup if it is not opened yet
 * if the ticket’s remaining time is more than 2 minutes, close the popup if it is opened
 Originally I thought if there is more than 2 minutes left, we do not need to check every second, and can wait it we thin there are only 2 minutes left to check again. But that approach cannot handle the situation that user may click a logoff button on a page (not the logoff button in the warning popup window) to manually logoff.
@@ -50,19 +50,17 @@ The warning popup window may contain the following elements:
 That are all an application needs to do if it does not use session, which is typical situation in a MVC application. If an application uses session, we need some extra work to make sure session not expired before ticket expires. Here we assume the session timeout value is equal to or greater than the ticket timeout value. We want to renew session before it expires as long as the ticket is not expired. We need to modify the last step of the checking routine a little as
 * if the ticket’s remaining time is more than 2 minutes, close the popup if it is opened, **send an Ajax call to server to extend the session** if we detect ticket expiration time changes (the reason we need this condition is we should only extend session only every time ticket extends)
 
-We are going to prove our session will not expire before the ticket expires using mathematical induction. For convinence, we denote the session timeout value as ST and expiration time as SE; the ticket timeout value as TT and the ticket expiration time is TE; and current time as CT. 
+We are going to prove our session will not expire before the ticket expires as long as the session timeout value is a little bigger than the ticket timeout value using mathematical induction. For convinence, we denote the session timeout value as ST and the session expiration time as SE; the ticket timeout value as TT and the ticket expiration time is TE; and current time as CT. 
 * First at the beginning when the page is initially loaded, session has ST remaining time, The ticket may have TT remaining time or less depending on how many remaining time the ticket has. Since ST>=TT, we know SE=CT+ST>=CE+TT>=TE at that time
-* Now we assume after Nth checking, SE>=TE, now consider the (N+1)-th time of checking
-  * if we find out the ticket is going to expires in 2 minutes, then it means the ticket has noted extended s last checking, therefore SE>=TE is still valid
-  * if we find out the ticket has more then 2 minutes from expiration, it means the ticket got extended sometime after the last checking. We will send an Ajax call to extend session. This call should not have side affect to extend ticket since ticket should be extended only as consequence of user working on the application, and that user may have not worked on this application since last checking and the ticket got extended just because he worked on another application. Luckily that would not happen because when the ticket got extended it must have less that half of TT remaining, which means it must got extended at least half of TT time after the ticket expiration time known at the last checking, then it still has more than half of TT time remaining in this checking. After this call again SE>=TE
+* Now we assume after Nth checking, SE>=TE, now consider after 1 second the (N+1)-th time of checking happens: if there is no change to TE, then that inequality is still valid; if TE changes, we send a request to extend session. At then end that inequality is valid again
 
-We should also expire session when ticket expires so no remnant is carried over when the current user or a new user login from the same browser. Unfortunately there is no ticket expiration event we can attach a handler to, but we can still expire session in the following way:
+We should expire session when ticket expires so no remnant is carried over when the current user or a new user login from the same browser. Unfortunately there is no ticket expiration event we can attach a handler to, but we can still expire session in the following way:
 * in the action that handles user log off, abandon session in addition to sign off forms authentication
 * when user gets to the login page, sign off forms authentication and abandon session 
 
 If the session timeout value is less than the ticket timeout value, I believe there is no proper way to extend session when needed without affecting the ticket expiration time.
 
-When ticket expires, every application window is loaded with the login page. I cannot close any of them as we originally planed because browser prevents window to be closed by javascript code.
+When ticket expires, every application window is loaded with the login page. I cannot close any of them as we originally planned because browser prevents window to be closed by javascript code.
 
 ### Extend Session
 
