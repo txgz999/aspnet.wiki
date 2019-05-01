@@ -72,7 +72,7 @@ When ticket expires, every application window is loaded with the login page. I c
 In the last section, I mentioned the need to make an Ajax call to extend session. How can we achieve that? Notice session is specific to each application, and thus this call has to be a request to a resource within an individual application. Is it possible we can make it to happen without modifying each individual application? The solution is to use a http handler. The handler is implemented in a separate assembly added to GAC, then used by every application through global configuration.
 
 ### Ticket-Expiration-Time Cookie Revisit
-At the beginning, as show above, I store the following value in the cookie:
+At the beginning, as shown above, I store the following value in the cookie:
 ```C#
 ticket.Expiration.ToString()
 ```
@@ -81,11 +81,11 @@ then at the client side, I can easily get the ticket remaining time as follows
 var ticketExpirationTime = $.cookie('ticketExpirationTime');
 var remainingMilliseconds = new Date(ticketExpirationTime) - new Date();
 ```
-but soon I realized that that value does not include the millisecond part of ``ticket.Expiration``, which is one reason the ticket expires later than I thought. I tried to include the milliseconds in the cookie as:
+but soon I realized that that value does not include the millisecond part of `ticket.Expiration`, which is one reason the ticket expires later than I thought. I tried to include the milliseconds in the cookie as:
 ```C#
 ticket.Expiration.ToString("MM/dd/yyyy hh:mm:ss.fff tt")
 ```
-but my javascript code have problem to understand such format (e.g. 04/09/2019 08:10:10.123 AM) when passing to ``new Date`` and returns NaN. I found ``Date.parse`` can handle this value in Chrome, but not in IE. In IE we can do the following
+but my javascript code have problem to understand such format (e.g. 04/09/2019 08:10:10.123 AM) when passing to `new Date` and returns NaN. I found ``Date.parse`` can handle this value in Chrome, but not in IE. In IE we can do the following
 ```javascript
 Date.pase('04/09/2019 08:10:10.123 AM')
 ```
