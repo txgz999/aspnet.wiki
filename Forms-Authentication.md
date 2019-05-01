@@ -40,6 +40,7 @@ Our approach is to check the ticket remaining time Periodically and act based on
 * if the ticket already expired or is missing, take user to login page
 * if the ticket is going to expire in 2 minutes, display the warning popup if it is not opened yet
 * if the ticket’s remaining time is more than 2 minutes, close the popup if it is opened
+
 Originally I thought if there is more than 2 minutes left, we do not need to check every second, and can wait it we thin there are only 2 minutes left to check again. But that approach cannot handle the situation that user may click a logoff button on a page (not the logoff button in the warning popup window) to manually logoff.
 
 The warning popup window may contain the following elements:
