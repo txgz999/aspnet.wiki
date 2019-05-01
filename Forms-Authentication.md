@@ -40,7 +40,7 @@ protected void Application_EndRequest(object sender, EventArgs e) {
 Notice in classic ASP and ASP.NET, The Request and Response both have a property called Cookies, which makes cookie looks like symmetric in request and response. But actually there is a difference which can be seen better in the http level: in http request, there is a header named Cookie, but in http response, the header that contain cookies is named Set-Cookie, which indicates the fact that the client sends every cookie to server in every request, but the server does not send back every cookie in every response. It only sends the cookie initially when creating it or when modifying it. This is true to any cookie including ticket cookie. Thus we should only set the expiration-time cookie when the response contains the ticket cookie. Notice the way we check if ticket cookie exists in response, we cannot check directly if `Context.Response.Cookies[FormsAuthentication.FormsCookieName]` is null since that would create the cookie if it does not exist.
 
 Our approach is to check the ticket remaining time repeatedly when needed and act based on it. The time of the next check a decision made at the current check. We will check that initially when the page is loaded, and every time based on the checking result to decide when to check again:
-* if the ticket already expired, take user to the login page or simply close the window
+* if the ticket already expired, take user back to the login page
 * if the ticket is going to expire in 2 minutes, display the warning popup if it is not there yet, and check again in 1 second
 * if the ticket’s remaining time is more than 2 minutes, close the popup if it is opened, and wait till 2 minutes from current expiration time to check again
 
@@ -85,19 +85,19 @@ but soon I realized that that value does not include the millisecond part of `ti
 ```C#
 ticket.Expiration.ToString("MM/dd/yyyy hh:mm:ss.fff tt")
 ```
-but my javascript code have problem to understand such format (e.g. 04/09/2019 08:10:10.123 AM) when passing to `new Date` and returns NaN. I found ``Date.parse`` can handle this value in Chrome, but not in IE. In IE we can do the following
+but my javascript code have problem to understand such format (e.g. 04/09/2019 08:10:10.123 AM) when passing to `new Date` and returns NaN. I found `Date.parse` can handle this value in Chrome, but not in IE. In IE we can do the following
 ```javascript
 Date.pase('04/09/2019 08:10:10.123 AM')
 ```
-but it simply ignores the millisecond part (e.g. 123). To support all browsers without any surprise, we better pass datetime as milliseconds instead as string. I tried to store expiration time as milliseconds:
+but it simply ignores the millisecond part (e.g. 123). To support all browsers without any surprise, we better pass datetime as milliseconds instead as string. I tried to store expiration time as milliseconds as follows:
 ```C#
 Math.Ceiling((ticket.Expiration.ToUniversalTime() - new DateTime(1970, 1, 1)).TotalMilliseconds).ToString()
 ```
-This is the total milliseconds from 1/1/1970 to the current UTC time. This value is comparable to the client side ``getTime`` call, so the remaining milliseconds can be found from
+This is the total milliseconds from 1/1/1970 to the current UTC time. This value is comparable to the client side `getTime` call, so the remaining milliseconds can be found from
 ```javascript
 var millisecondsRemaining = expirationTime - (new Date()).getTime();
 ```
-It works fine except now it becomes hard to inspect the expiration time in debugging. Therefore I still prefer to store datetime value in cookie. The solution is to round the expiration time up to the next whole second:
+It works fine except now it becomes hard to inspect the expiration time when debugging. Therefore I still prefer to store datetime value in cookie. The solution is to round the expiration time up to the next whole second:
 ```C#
 var dt = ticket.Expiration;
 var roundupdt = new DateTime(dt.Year, dt.Month, dt.Day, dt.Hour, dt.Minute, dt.Second);
@@ -105,7 +105,7 @@ if (dt.Millisecond > 0) roundupdt = roundupdt.AddSeconds(1);
 var cookie = new HttpCookie("ticketExpirationTime", roundupdt.ToString());
 ```
 
-Another issue I realized is the ticket expiration time is regardng the server clock, set at server and check by server-side framework code, and thus we cannot simply compare this value with client clock to determine if ticket expires or not. We need to know the clock difference between browser and server. It is not possible to get the exact difference since we cannot check clock at server and at client at the same time, but we can easily get a upper bound of it: let server expose the server time in a method, then client makes an Ajax call to this method to get the server time back and compare it with the client time at the receiving time. This is not exact the clock difference but an upper bound of the it (the difference of this upper bound and the exact difference is the time between the server executing the method and the client gets the response). With this information we can make sure the ticket expires no later than when we think it expires:
+Another issue I realized is the ticket expiration time is regardng the server clock, set at server and check by server-side framework code, and thus we cannot simply compare this value with client clock to determine if ticket expires or not. We need to know the clock difference between browser and server. It is not possible to get the exact difference since we cannot check clock at server side and at client side at the exact same time, but we can easily get a upper bound of it: let server expose the server time in a method, then client makes an Ajax call to this method to get the server time back and compare it with the client time at the receiving time. This is not exact the clock difference but an upper bound of it (the difference of this upper bound and the exact difference is the time between the server executing the method and the client gets the response). Using this information we can make sure the ticket expires no later than when we think it expires:
 ```C#
 public string GetServerTime() {
     return DateTime.Now.ToString();
