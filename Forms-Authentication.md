@@ -128,6 +128,18 @@ We only need to call it once when we start the timeout monitoring. Then every ti
 var millisecondsRemaining = new Date(expirationTime) - new Date() + clockDifference;
 ```
 
+### Summary
+
+In summary, our solution of timeout warning feature consists of the following 6 pieces:
+* an assembly in GAC containing (both requires configuration)
+  * a http module to setup ticket expiration time cookie
+  * a http handler to extend session
+* an independent web application
+  * a js file to establish client-side timeout monitoring checking, and to support the popup warning window. This file should be included by every web page in every web application (normally through layout page or master file)
+  * a css file chaining popup warning window styles, it is included to web pages by the js file above
+  * a generic handler to extend ticket
+  * a generic handler to logoff
+
 ### FAQ
 
 * Question: In general a http module needs to be registered in order to be used in a web application, but then how come I do not find FormsAuthenticationModule mentioned anywhere in the web.config file of my application?
