@@ -204,6 +204,19 @@ gacutil -i C:\dev\MyTestModule.dll ``
 * Question: I added handlers/modules to C:\Windows\System32\inetsrv\config\applicationHost.config, but it seems they are not running?
 * Answer: We can verify if a handler or module is running by inspecting the Handler Mappings and Modules panes to see if the handler or the module is listed there. If they are not there, probably the reason is IIS uses a different applicationHost.config file. C:\Windows\System32\inetsrv\config is the default path of this file, but its location can be changed: in IIS Manager, select the machine node, then in the Features View pane, select Management->Shared Configuration, there we can set Configuration Location->Physical Path; or we can modify the redirection.config file in C:\Windows\System32\inetsrv\config\, and enter the new path there.
 
+* Question: The FormsAuthenticationTicket class has a property named IsPersistent that determines if the forms authentication ticket cookie should be persistent or not. But how come there is no corresponding attribute in the system.web/authentication/forms node in web.config that allows application owner to set this value?
+* Answer: Microsoft expects this is not a application-level setting, instead it is decision made by each user. Take a look at the Login control (https://github.com/microsoft/referencesource/blob/master/System.Web/UI/WebControls/login.cs) . There is a "Remember Me" checkbox in the login screen. If a user select that checkbox, then the Login control would create a persistent cookie for the forms authentication ticket:
+```C#
+private void AttemptLogin() {
+  ...
+  AuthenticateEventArgs authenticateEventArgs = new AuthenticateEventArgs();
+  OnAuthenticate(authenticateEventArgs);
+
+  if (authenticateEventArgs.Authenticated) {
+    System.Web.Security.FormsAuthentication.SetAuthCookie(UserNameInternal, RememberMeSet);
+  ...
+```
+
 ### Additional Readings
 
 * stackoverflow, [Is Forms Authentication more secure than storing user identity in ASP.NET_session (session hijacking)](https://stackoverflow.com/questions/8392804/is-forms-authentication-more-secure-than-storing-user-identity-in-asp-net-sessio)
