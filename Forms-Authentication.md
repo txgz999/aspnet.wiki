@@ -128,6 +128,11 @@ We only need to call it once when we start the timeout monitoring. Then every ti
 var millisecondsRemaining = new Date(expirationTime) - new Date() + clockDifference;
 ```
 
+### Refresh Timeout Monitoring Routine
+
+Our timeout monitoring routine is a javascript file stored in a centralized location and included in every page in every web application. How can we make sure client will get the newest version if we update that javascript file? One possible approach is to prevent client side from caching, e.g. add a version based on the current time when adding reference to that script file. But this approach is not favored since it adds two much traffic. Therefore I decide to add a driver file: that is the file included in every page. This file is very simple and its only functionality is to load the monitoring routine. This file has no version since I don’t expect it to change. The version of the monitoring routine file in introduced in the driver script when it includes the monitoring routine. How do we generate that version number directly determines how often the client side can cache the monitoring routine. I have thought of the following approaches:
+* Every time user creates a new browser session, we 
+
 ### Summary
 
 In summary, our solution of timeout warning feature consists of the following 6 pieces:
