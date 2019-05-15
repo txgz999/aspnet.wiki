@@ -37,7 +37,7 @@ protected void Application_EndRequest(object sender, EventArgs e) {
 Notice in classic ASP and ASP.NET, The `Request` and `Response` objects both have a property called `Cookies`, which makes cookie looks like symmetric in http request and http response. But actually there is a difference which can be seen better in the http level: in a http request, there is a header named Cookie, but in a http response, the header that contain cookies is named Set-Cookie, which indicates the fact that the client sends every cookie to server in every request, but the server does not send back every cookie in every response. It only sends the cookie initially when creating it or when modifying it. This is true to any cookie including ticket cookie. Thus we should only set the expiration-time cookie when the response contains the ticket cookie. Notice the way we check if ticket cookie exists in response, we cannot check directly if `Context.Response.Cookies[FormsAuthentication.FormsCookieName]` is null since that would create the cookie if it does not exist.
 
 Our approach is to check the ticket remaining time Periodically and act based on it. When ticket exists and not expired, we check every second to see
-* if the ticket already expired or is missing, take user to login page
+* if the ticket already expired or is missing, take user to login page or closing the window
 * if the ticket is going to expire in 2 minutes, display the warning popup if it is not opened yet
 * if the ticket’s remaining time is more than 2 minutes, close the popup if it is opened
 
@@ -61,7 +61,11 @@ We should expire session when ticket expires so no remnant is carried over when 
 
 If the session timeout value is less than the ticket timeout value, I believe there is no proper way to extend session when needed without affecting the ticket expiration time.
 
-When ticket expires, every application window is loaded with the login page. I cannot close any of them as we originally planned because browser prevents window to be closed by javascript code.
+When ticket expires, we would either take user to the login page or simply close the window. Notice not every window can be close by script. If user opens a browser window then load the page, then that window cannot be closed by script. On the other hand, if the window or a tab is opened by a `window.open` call or by user clicking a hyperlink, then it can be closed in script. Therefore we run the following code when ticket expires:
+```C#
+if (window.opener !== null || window.history.length === 1) window.close();
+else window.location.reload();
+```
 
 ### Extend Session
 
