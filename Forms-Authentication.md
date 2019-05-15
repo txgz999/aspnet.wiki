@@ -140,6 +140,8 @@ Our timeout monitoring routine is a javascript file stored in a centralized loca
 
 One thing deserves mentioning is the way the driver adds the monitoring routine script. At first I use jquery way to add that script line to the body. Then I notice in some application, jquery add an extra version number, which causes the script not cachable. I believe it is caused by a global no-caching Ajax call setting in those applications. Therefore I switch to the javascript way of creating a script element set its src property then add to the body.
 
+Ideally we should be able to use just one file to serve both purposes: if the script reference has no query string named v, then the script runs like a driver; otherwise it runs the monitoring routine. To achieve that we need to find out the query string in the script reference from the script code. One simple way is to call `document.currentScript.src`, but that does not work in IE. There are more complex hacker ways to achieve that, e.g. https://loopj.com/2010/06/12/simple-way-to-extract-get-params-from-a-javascript-script-tag/. But I am not very sure if it will already work. In the end, I still use two files to be safe.
+
 ### Summary
 
 In summary, our solution of timeout warning feature consists of the following 7 pieces:
