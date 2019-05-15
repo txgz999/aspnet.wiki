@@ -142,15 +142,22 @@ One thing deserves mentioning is the way the driver adds the monitoring routine 
 
 ### Summary
 
-In summary, our solution of timeout warning feature consists of the following 6 pieces:
+In summary, our solution of timeout warning feature consists of the following 7 pieces:
 * an assembly in GAC containing (both requires configuration)
   * a http module to setup ticket expiration time cookie
   * a http handler to extend session
 * an independent web application
-  * a js file to establish client-side timeout monitoring checking, and to support the popup warning window. This file should be included by every web page in every web application (normally through layout page or master file)
-  * a css file chaining popup warning window styles, it is included to web pages by the js file above
+  * a js file to establish client-side timeout monitoring checking, and to support the popup warning window
+  * a css file containing the popup warning window styles, it is included to web pages by the js file above
+  * a second js file plays the role of a driver, this is the file that should be included in every web page in each web application. This file loads the first js file and add versioning support to it
   * a generic handler to extend ticket
   * a generic handler to logoff
+
+The things I like of this approach are
+* each application cares only of its own business. It never has the need to check if any other application is running
+
+The thing I am not happy with are
+* we need to add that driver script reference to every web page in every application. Is it possible to inject that script reference globally? I thought of doing that using response filter in a module, but it may hurts performance of those individual applications, which is the last thing I want to do
 
 ### FAQ
 
