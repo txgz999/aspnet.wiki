@@ -46,7 +46,7 @@ Originally I thought if there is more than 2 minutes left, we do not need to che
 The warning popup window may contain the following elements:
 * a remaining seconds counter that will be updated by every checking
 * an OK button for user to indicate he wants to continue working. Once clicked, send an Ajax call to server to extend the ticket expiration time
-* a Log Off button for user to indicate he wants to stop working. Once clicked, post back to server to sign off authentication
+* a Log Off button for user to indicate he wants to stop working. Once clicked, post back to server to sign off authentication as well as clear all cookies (which therefore terminates the session)
 
 That are all an application needs to do if it does not use session, which is typical situation in a MVC application. If an application uses session, we need some extra work to make sure session not expired before ticket expires. Here we assume the session timeout value is equal to or greater than the ticket timeout value. We want to renew session before it expires as long as the ticket is not expired. We need to modify the last step of the checking routine a little as
 * if the ticket’s remaining time is more than 2 minutes, close the popup if it is opened, **send an Ajax call to server to extend the session** if we detect ticket expiration time changes (the reason we need this condition is we should only extend session only every time ticket extends)
@@ -146,7 +146,7 @@ In summary, our solution of timeout warning feature consists of the following 7 
 * an assembly in GAC containing (both requires configuration)
   * a http module to setup ticket expiration time cookie
   * a http handler to extend session
-* an independent web application
+* a seperate supporting web application that contains
   * a js file to establish client-side timeout monitoring checking, and to support the popup warning window
   * a css file containing the popup warning window styles, it is included to web pages by the js file above
   * a second js file plays the role of a driver, this is the file that should be included in every web page in each web application. This file loads the first js file and add versioning support to it
