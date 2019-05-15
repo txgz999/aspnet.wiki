@@ -61,11 +61,7 @@ We should expire session when ticket expires so no remnant is carried over when 
 
 If the session timeout value is less than the ticket timeout value, I believe there is no proper way to extend session when needed without affecting the ticket expiration time.
 
-When ticket expires, we would either take user to the login page or simply close the window. Notice not every window can be close by script. If user opens a browser window then load the page, then that window cannot be closed by script. On the other hand, if the window or a tab is opened by a `window.open` call or by user clicking a hyperlink, then it can be closed in script. Therefore we run the following code when ticket expires:
-```C#
-if (window.opener !== null || window.history.length === 1) window.close();
-else window.location.reload();
-```
+When ticket expires, we would either take user to the login page or simply close the window. Notice not every window can be close by script. If user opens a browser window then load the page, then that window cannot be closed by script. On the other hand, if the window or a tab is opened by a `window.open` call or by user clicking a hyperlink (on a webpage or email in display) then it can be closed in script. Unfortunately there is no reliable way in script to determine the window is closable. Normally if a window is opened by the call to `window.open`, then `window.opener` contains value, but at least in some browsers, this value can be set in code. One possible solution is based on the name of the window to determine if we want to close it.
 
 ### Extend Session
 
