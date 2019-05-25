@@ -138,6 +138,10 @@ One thing deserves mentioning is the way the driver adds the monitoring routine 
 
 Ideally we should be able to use just one file to serve both purposes: if the script reference has no query string named v, then the script runs like a driver; otherwise it runs the monitoring routine. To achieve that we need to find out the query string in the script reference from the script code. One simple way is to call `document.currentScript.src`, but that does not work in IE. There are more complex hacker ways to achieve that, e.g. https://loopj.com/2010/06/12/simple-way-to-extract-get-params-from-a-javascript-script-tag/. But I am not very sure if it will already work. In the end, I still use two files to be safe.
 
+### Special Treatment to Silverlight Application
+
+We need extra treatment to the web sites containing silverlight content. The reason is silverlight window although looks like embedded in the browser window is actually a separate window, is always on top of the browser window that contains it. In order to make our popup window to appear, we need to move the silverlight window container out of the browser viewport when displaying the popup, and move it back when binding the popup window. When can add such code in the silverlight application (the name of the function will be known to our generic monitoring routine), then in our generic monitoring routine, when we have the need to hide or show the popup, check if function of that name exists in the current page, if exists call it.
+
 ### Summary
 
 In summary, our solution of timeout warning feature consists of the following 7 pieces:
