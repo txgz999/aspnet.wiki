@@ -61,14 +61,15 @@ We should expire session when ticket expires so no remnant is carried over when 
 
 If the session timeout value is less than the ticket timeout value, I believe there is no proper way to extend session when needed without affecting the ticket expiration time.
 
-When ticket expires, we would either take user to the login page or simply close the window. Notice that not every window can be closed by calling `window.close`. Based on my observation of IE 11, Firefox 50 and Chrome 74, a window (including tab) can be closed if
-* the window is opened by a `window.open` call
-* the window is opened by a user clicking a hyperlink (on a web page or email in display)
-* (Chrome only) the window is opened by user, and the current document is displayed because user entered its url of in the location bar
+### Handle Times Out
+When ticket expires, we would like to either take user to the login page or simply close the window. Notice that not every window can be closed by calling `window.close`. Based on my observation of IE 11, Firefox 50 and Chrome 74, a window (including tab) can be closed if
+* it is opened by a `window.open` call
+* it is opened by a user clicking a hyperlink (on a web page or email in display)
+* (Chrome only) it is opened by user, and the current document is displayed because user entered its url of in the location bar
 On the other hand, a window (including tab) can be not closed if
-* (IE and Firefox) if the window is opened by user
-* (Chrome) if the window is opened by user, and the url of the current document was not entered by user, i.e. the current page is loaded by an Url redirection (HTTP response code 302) initiated from server or a call to set `window.location.href` at the client side
-If we call `window.close` for a not closable window, an error "Scripts may not close windows that were not opened by script" would be thrown in Firefox, or a prompt window "The webpage you are viewing is trying to close the window. Do you want to close this window?" would appear asking user to confirm in IE. Unfortunately there is no reliable way in script to determine the window is closable. Even a try/catch statement cannot catch such error and rescue such call. Normally if a window is opened by the call to `window.open`, then `window.opener` contains value, but at least in some browsers, this value can be set in code and thus is not reliable. One possible solution is to base on the name of the window to determine if we want to close it, that requires some pattern in the window name for the applications on that server.
+* (IE and Firefox) if it is opened by user
+* (Chrome) if it is opened by user, and the url of the current document was not entered by user, i.e. the current page is loaded by an Url redirection (HTTP response code 302) initiated from server or a call to set `window.location.href` at the client side
+If we call `window.close` for a non-closable window, an error "Scripts may not close windows that were not opened by script" would be thrown in Firefox and Chrome, or a prompt window "The webpage you are viewing is trying to close the window. Do you want to close this window?" would appear asking user to confirm in IE. Unfortunately there is no reliable way in script to determine the window is closable. Even a try/catch statement cannot catch such error and rescue such call. Normally if a window is opened by the call to `window.open`, then `window.opener` contains value, but at least in some browsers, this value can be set in code and thus is not reliable. One possible solution is to base on the name of the window to determine if we want to close it, that requires some pattern in the window name for the applications on that server.
 
 ### Extend Session
 
