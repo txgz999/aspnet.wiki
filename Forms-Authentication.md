@@ -75,6 +75,8 @@ If we call `window.close` for a non-closable window, an error "Scripts may not c
 
 In the last section, I mentioned the need to make an Ajax call to extend session. How can we achieve that? Notice session is specific to each application, and thus this call has to be a request to a resource within an individual application. Is it possible we can make it to happen without modifying each individual application? The solution is to use a http handler. The handler is implemented in a separate assembly added to GAC, then used by every application through global configuration.
 
+The tricky part is to choose a proper url path for this handler. First of all, we better choose a path extension that is handled by aspnet_isapi.dll (in IIS below 7.0) or IsapiModule module (in IIS 7.0 and above, if using classic mode), otherwise we need to add Url mapping (in IIS below 7.0) or module mapping (in IIS 7.0 and above, if using classic mode) in addition to adding the handler mapping. Secondly MVC applications may require additional setting. For details, see [here](https://github.com/txgz999/aspnet/wiki/Handler). The best solution we find is use the path `extensession.axd`.
+
 ### Ticket-Expiration-Time Cookie Revisit
 At the beginning, as shown above, I store the following value in the cookie:
 ```C#
