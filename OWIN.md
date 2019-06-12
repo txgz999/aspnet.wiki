@@ -3,6 +3,7 @@
 * Anders Abel, [What's This OWIN Stuff About?](https://coding.abel.nu/2014/05/whats-this-owin-stuff-about/)
 * Satheesh Babu, [Understanding and Creating OWIN Middlewares - Part 1](http://www.codedigest.com/posts/8/understanding-and-creating-owin-middlewares---part-1)
 
+Steps to create a self-host OWIN application:
 * create a console application in VS2017
 * install Nuget package Microsoft.AspNet.WebApi.OwinSelfHost
 * create a Startup class
