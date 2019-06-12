@@ -45,8 +45,12 @@ public class ValuesController : ApiController {
 * then we can access this web api in browser using the url http://localhost:9000/api/values
 
 `WebApp.Start` runs a web server. This method has a variation that takes a Configuration method as parameter, one just like the Configuration method in the Startup class:
-```C# using (WebApp.Start(baseAddress, startup1)) { ... ```
-```C# public static void Startup1(IAppBuilder appBuilder) { ... ```
+```C# 
+using (WebApp.Start(baseAddress, startup1)) { ... 
+```
+```C# 
+public static void Startup1(IAppBuilder appBuilder) { ... 
+```
 
 `OwinSelfHost` provides a OWIN-compatible web server. We can add our own OWIN-compatible application components (middlewares):
 ```C#
