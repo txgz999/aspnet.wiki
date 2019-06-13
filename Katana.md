@@ -1,0 +1,1 @@
+* Howard Dierking, [ASP.NET - Getting Started with the Katana Project](https://msdn.microsoft.com/en-us/magazine/dn451439.aspx)
