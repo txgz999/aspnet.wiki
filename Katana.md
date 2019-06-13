@@ -23,7 +23,7 @@ public class Startup {
 * In VS2017, create a new ASP.NET Web Application (.NET Framework) project with .NET Framework 4.6.1, choose the Empty project template.
 * Install Nuget package Microsoft.Owin.Host.SystemWeb
 * Install Nuget package Nancy.Owin
-* Create a StartUp.cs file with the following content:
+* Create a StartUp.cs file with the following content (similar to asp.net core application, the Configuration method below constructs OWIN pipeline):
 ```C#
 public class Startup {
     public void Configuration(IAppBuilder app) {
