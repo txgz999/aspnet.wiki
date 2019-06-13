@@ -1,6 +1,6 @@
 Following the following articles
 * Asif Khan, [12 Steps to Token Authentication using OWIN](https://khanasif1.wordpress.com/2015/08/25/12-steps-to-token-authentication-using-owin/)
-* Taiseer Joudeh, [http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/|Token Based Authentication using ASP.NET Web API 2, Owin, and Identity]
+* Taiseer Joudeh, [Token Based Authentication using ASP.NET Web API 2, Owin, and Identity](http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/)
 
 Develop Server-Side Web Api Site in VS 2017
 * create ASP.NET Web Application project with Empty template
