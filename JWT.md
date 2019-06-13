@@ -1,4 +1,5 @@
 JWT: JSON Web Token
+OAuth: https://www.digitalocean.com/community/tutorials/an-introduction-to-oauth-2
 
 Following the following articles
 * Asif Khan, [12 Steps to Token Authentication using OWIN](https://khanasif1.wordpress.com/2015/08/25/12-steps-to-token-authentication-using-owin/)
