@@ -115,7 +115,7 @@ function getData() {
 }
 ```
 and I want to send an ajax request to my WebApi site from browser in a page loaded from the second site. It would not work because of the same-origin policy. The browser may still send request and the server may still send the response back, but that response would not be available to the javascript code. Error like the following would be seen in the Chrome development tool:
-(((Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59586' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.)))
+> Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59586' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
 
 In order to make this call to work, we need to add CORS support to my WebApi project: add the following to
 ```xml
@@ -140,7 +140,7 @@ I also have to remove the following section from web.config:
     </handlers>
 ```
 which seems to be added by the installation of Microsoft.AspNet.WebApi.Owin, because otherwise the following error occurs:
-(((Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59586' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.)))
+> Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59586' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
 
 Now the call to get token and get api data both works fine. There is no need to install any additional Nuget packages, although though packages provide more granular control. The following packages are mentioned:
 * Microsoft.Owin.Cors in http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/
