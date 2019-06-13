@@ -146,6 +146,6 @@ I also have to remove the following section from web.config:
 which seems to be added by the installation of Microsoft.AspNet.WebApi.Owin, because otherwise the following error occurs:
 > Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59586' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
 
-Now the call to get token and get api data both works fine. There is no need to install any additional Nuget packages, although though packages provide more granular control. The following packages are mentioned:
+Now the call to get token and get api data both work fine. There is no need to install any extra Nuget packages, although though packages provide more granular control. The following packages are mentioned:
 * Microsoft.Owin.Cors in http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/
 * Microsoft.AspNet.WebApi.Cors in https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/enabling-cross-origin-requests-in-web-api
