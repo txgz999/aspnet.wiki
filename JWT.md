@@ -3,7 +3,7 @@ Following the following articles
 * Taiseer Joudeh, [Token Based Authentication using ASP.NET Web API 2, Owin, and Identity](http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/)
 
 Develop Server-Side Web Api Site in VS 2017
-* create ASP.NET Web Application project with Empty template
+* create an ASP.NET Web Application project with the Empty template
 * install package Microsoft.AspNet.WebApi.Owin (This package allows you to host ASP.NET Web API within an OWIN server and provides access to additional OWIN features)
 * install package Microsoft.Owin.Host.SystemWeb (OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline)
 * install package Microsoft.Owin.Security.OAuth (OWIN Middleware that enables an application to support any standard OAuth 2.0 authentication workflow)
@@ -29,14 +29,14 @@ public class Startup {
     }
 }
 ```
-* create the SimpleAuthorizationServerProvider.cs, which verifies the user credential and generate JWT token
+* create a class SimpleAuthorizationServerProvider.cs, which verifies the user credential and generates JWT token
 ```C#
 public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvider {
     public override async Task ValidateClientAuthentication(OAuthValidateClientAuthenticationContext context) {
         context.Validated();
     }
     public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context) {
-        //context.OwinContext.Response.Headers.Add("Access-Control-Allow-Origin", new<nowiki>[</nowiki>] { "*" });
+        //context.OwinContext.Response.Headers.Add("Access-Control-Allow-Origin", new[] { "*" });
 
         if (context.UserName != "test" || context.Password != "test") {
             context.SetError("invalid_grant", "The user name or password is incorrect.");
@@ -62,8 +62,8 @@ public class TestController: ApiController {
 ```
 
 Test from postman
-* send get request to http://localhost:57525/api/test, get response "Authorization has been denied for this request"
-* send post request to http://localhost:57525/token with request body: 
+* send a get request to http://localhost:57525/api/test, get response "Authorization has been denied for this request"
+* send a post request to http://localhost:57525/token with request body: 
 ```
 grant_type=password&username=test&password=test
 ```
@@ -75,7 +75,7 @@ get response similar to the following:
     "expires_in": 86399
 }
 ```
-* send get request to http://localhost:57525/api/test with authrization header: 
+* send a get request to http://localhost:57525/api/test with authrization header: 
 ```
 Bearer aoiOw1HkyfIBYjdBrz-5irfz7s_vWxCmSYSU8FBNYmvqzbsa1GGN-YboU2GUFHKsOduzXFbCc5JHS6LXaMg47dh7260gY38yUFsgL6q-uippb2iiIF3Tz0Z1VKKmUN3vRHjTZD1yUYdKCpQt3RYqgWXckiVelC8aIQrjPUUVbToGnLadPaQdsAKwAQ7mpgW9JZIHSOfYTMi8z1w1v0Sd3l1TU7C3r1WzstgsUBnbIhw
 ```
@@ -84,7 +84,7 @@ and get the response: "Hello World"
 ### CORS
 CORS: Cross-Origin Resource Sharing
 
-Say my WebApi site is http://localhost:57525, now I create second site http://localhost:59586, 
+Say my WebApi site is http://localhost:57525, now I create second site http://localhost:59586, in a page there add a login button and a getData button, when clicked the following code gets called:
 ```javascript
 function login() {
     $.ajax({
