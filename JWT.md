@@ -1,0 +1,147 @@
+Following the following articles
+* Asif Khan, [https://khanasif1.wordpress.com/2015/08/25/12-steps-to-token-authentication-using-owin/|12 Steps to Token Authentication using OWIN]
+* Taiseer Joudeh, [http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/|Token Based Authentication using ASP.NET Web API 2, Owin, and Identity]
+
+Develop Server-Side Web Api Site in VS 2017
+* create ASP.NET Web Application project with Empty template
+* install package Microsoft.AspNet.WebApi.Owin (This package allows you to host ASP.NET Web API within an OWIN server and provides access to additional OWIN features)
+* install package Microsoft.Owin.Host.SystemWeb (OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline)
+* install package Microsoft.Owin.Security.OAuth (OWIN Middleware that enables an application to support any standard OAuth 2.0 authentication workflow)
+* create a class Startup.cs
+```C#
+public class Startup {
+    public void Configuration(IAppBuilder app) {
+        ConfigureOAuth(app); //Configure OAuth
+        HttpConfiguration config = new HttpConfiguration();
+        WebApiConfig.Register(config);
+        app.UseWebApi(config);
+    }
+    public void ConfigureOAuth(IAppBuilder app) {
+        OAuthAuthorizationServerOptions oAuthServerOptions = new OAuthAuthorizationServerOptions() {
+            AllowInsecureHttp=true,
+            TokenEndpointPath = new PathString("/token"),
+            AccessTokenExpireTimeSpan=TimeSpan.FromDays(1),
+            Provider = new SimpleAuthorizationServerProvider()
+        };
+        //Token Generation
+        app.UseOAuthAuthorizationServer(oAuthServerOptions);
+        app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions());
+    }
+}
+```
+* create the SimpleAuthorizationServerProvider.cs, which verifies the user credential and generate JWT token
+```C#
+public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvider {
+    public override async Task ValidateClientAuthentication(OAuthValidateClientAuthenticationContext context) {
+        context.Validated();
+    }
+    public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context) {
+        //context.OwinContext.Response.Headers.Add("Access-Control-Allow-Origin", new<nowiki>[</nowiki>] { "*" });
+
+        if (context.UserName != "test" || context.Password != "test") {
+            context.SetError("invalid_grant", "The user name or password is incorrect.");
+            return;
+        }
+
+        var identity = new ClaimsIdentity(context.Options.AuthenticationType);
+        identity.AddClaim(new Claim("sub", context.UserName));
+        identity.AddClaim(new Claim("role", "user"));
+        context.Validated(identity);
+    }
+}
+```
+* for testing purpose, create a secure api resource: TestController.cs
+```C#
+[RoutePrefix("api/Test")]
+public class TestController: ApiController {
+    [Authorize]
+    public IHttpActionResult Get() {
+        return Ok("Hello World");
+    }
+}
+```
+
+Test from postman
+* send get request to http://localhost:57525/api/test, get response "Authorization has been denied for this request"
+* send post request to http://localhost:57525/token with request body: 
+```
+grant_type=password&username=test&password=test
+```
+get response similar to the following:
+```
+{
+    "access_token": "aoiOw1HkyfIBYjdBrz-5irfz7s_vWxCmSYSU8FBNYmvqzbsa1GGN-YboU2GUFHKsOduzXFbCc5JHS6LXaMg47dh7260gY38yUFsgL6q-uippb2iiIF3Tz0Z1VKKmUN3vRHjTZD1yUYdKCpQt3RYqgWXckiVelC8aIQrjPUUVbToGnLadPaQdsAKwAQ7mpgW9JZIHSOfYTMi8z1w1v0Sd3l1TU7C3r1WzstgsUBnbIhw",
+    "token_type": "bearer",
+    "expires_in": 86399
+}
+```
+* send get request to http://localhost:57525/api/test with authrization header: 
+```
+Bearer aoiOw1HkyfIBYjdBrz-5irfz7s_vWxCmSYSU8FBNYmvqzbsa1GGN-YboU2GUFHKsOduzXFbCc5JHS6LXaMg47dh7260gY38yUFsgL6q-uippb2iiIF3Tz0Z1VKKmUN3vRHjTZD1yUYdKCpQt3RYqgWXckiVelC8aIQrjPUUVbToGnLadPaQdsAKwAQ7mpgW9JZIHSOfYTMi8z1w1v0Sd3l1TU7C3r1WzstgsUBnbIhw
+```
+and get the response: "Hello World"
+
+### CORS
+CORS: Cross-Origin Resource Sharing
+
+Say my WebApi site is http://localhost:57525, now I create second site http://localhost:59586, 
+```javascript
+function login() {
+    $.ajax({
+        type: "POST",
+        url: "http://localhost:57525/token",
+        data: "grant_type=password&username=test&password=test",
+        success: function (result) {
+            localStorage.setItem("access_token", result.access_token);
+        },
+        error: function (a, b, c) {
+            alert('error: ' + b);
+        }
+    });
+}
+
+function getData() {
+    var access_token = localStorage.getItem("access_token");
+    $.ajax({
+        url: "http://localhost:57525/api/test",
+        headers: { 'Authorization': 'Bearer ' + access_token },
+        success: function (result) {
+            alert('success: ' + result);
+        },
+        error: function (a, b, c) {
+            alert('error: ' + b);
+        }
+    });
+}
+```
+and I want to send an ajax request to my WebApi site from browser in a page loaded from the second site. It would not work because of the same-origin policy. The browser may still send request and the server may still send the response back, but that response would not be available to the javascript code. Error like the following would be seen in the Chrome development tool:
+(((Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59586' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.)))
+
+In order to make this call to work, we need to add CORS support to my WebApi project: add the following to
+```xml
+<httpProtocol>
+  <customHeaders>
+    <add name="Access-Control-Allow-Origin" value="http://localhost:59586" />
+    <add name="Access-Control-Allow-Methods" value="*" />
+    <add name="Access-Control-Allow-Headers" value="*" />
+    <add name="Access-Control-Allow-Credentials" value="true" />
+  </customHeaders>
+</httpProtocol>
+```
+to the system.webServer section in web.config file. 
+
+I also have to remove the following section from web.config:
+```xml
+    <handlers>
+      <remove name="ExtensionlessUrlHandler-Integrated-4.0" />
+      <remove name="OPTIONSVerbHandler" />
+      <remove name="TRACEVerbHandler" />
+      <add name="ExtensionlessUrlHandler-Integrated-4.0" path="*." verb="*" type="System.Web.Handlers.TransferRequestHandler" preCondition="integratedMode,runtimeVersionv4.0" />
+    </handlers>
+```
+which seems to be added by the installation of Microsoft.AspNet.WebApi.Owin, because otherwise the following error occurs:
+(((Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59586' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.)))
+
+Now the call to get token and get api data both works fine. There is no need to install any additional Nuget packages, although though packages provide more granular control. The following packages are mentioned:
+* Microsoft.Owin.Cors in http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/
+* Microsoft.AspNet.WebApi.Cors in https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/enabling-cross-origin-requests-in-web-api
