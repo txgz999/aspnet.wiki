@@ -1,4 +1,5 @@
 JWT: JSON Web Token
+
 OAuth: https://www.digitalocean.com/community/tutorials/an-introduction-to-oauth-2
 
 Following the following articles
