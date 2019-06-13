@@ -61,3 +61,4 @@ public class HomeModule: NancyModule {
 * Howard Dierking, [An Overview of Project Katana](https://docs.microsoft.com/en-us/aspnet/aspnet/overview/owin-and-katana/an-overview-of-project-katana)
 * Praburaj Thiagarajan and Rick Anderson, [OWIN Middleware in the IIS integrated pipeline](https://docs.microsoft.com/en-us/aspnet/aspnet/overview/owin-and-katana/owin-middleware-in-the-iis-integrated-pipeline)
 * Howard Dierking, [ASP.NET - Getting Started with the Katana Project](https://msdn.microsoft.com/en-us/magazine/dn451439.aspx)
+* [Katana Source](https://github.com/aspnet/AspNetKatana/)
