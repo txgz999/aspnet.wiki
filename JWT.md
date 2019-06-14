@@ -9,8 +9,8 @@ Following the following articles
 
 Develop Server-Side Web Api Site in VS 2017
 * create an ASP.NET Web Application project with the Empty template
-* install package Microsoft.AspNet.WebApi.Owin (This package allows you to host ASP.NET Web API within an OWIN server and provides access to additional OWIN features)
 * install package Microsoft.Owin.Host.SystemWeb (OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline)
+* install package Microsoft.AspNet.WebApi.Owin (OWIN Middleware that allows you to host ASP.NET Web API within an OWIN server and provides access to additional OWIN features)
 * install package Microsoft.Owin.Security.OAuth (OWIN Middleware that enables an application to support any standard OAuth 2.0 authentication workflow)
 * create a class Startup.cs
 ```C#
