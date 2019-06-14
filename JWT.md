@@ -146,8 +146,9 @@ I also have to remove the following section from web.config:
       <add name="ExtensionlessUrlHandler-Integrated-4.0" path="*." verb="*" type="System.Web.Handlers.TransferRequestHandler" preCondition="integratedMode,runtimeVersionv4.0" />
     </handlers>
 ```
-which seems to be added by the installation of Microsoft.AspNet.WebApi.Owin, because otherwise the following error occurs:
+because otherwise the following error occurs:
 > Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59586' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
+This section was added by the Microsoft.AspNet.WebApi.Core package (as seen in its Content\web.config.transform file), which is a dependency of Microsoft.AspNet.WebApi.Owin (seen from the PackageReference->Dependencies tab on https://www.nuget.org/packages/Microsoft.AspNet.WebApi.Owin/).
 
 Now the call to get token and get api data both work fine. There is no need to install any extra Nuget packages, although though packages provide more granular control. The following packages are mentioned:
 * Microsoft.Owin.Cors in http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/
