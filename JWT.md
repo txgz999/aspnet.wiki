@@ -156,6 +156,7 @@ In VS2015, Create a ASP.NET Web Application (.NET Framework) project using the W
 * Microsoft.AspNet.WebApi.Owin
 * Microsoft.Owin.Host.SystemWeb
 * Microsoft.Owin.Security.OAuth
+
 Also notice that Startup.cs already exists contain a partial class Startup. The other part of the class definition is in App_Start/Startup.Auth.cs, which contains the method ConfigureAuth. It seems to me the code there is for authenticate user from a third party (e.g. Google). I modify it a little to use the SimpleAuthorizationServerProvider class I had before
 ```C#
 public static OAuthAuthorizationServerOptions OAuthOptions { get; private set; }
