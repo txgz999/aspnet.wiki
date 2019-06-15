@@ -154,8 +154,8 @@ Now the call to get token and get api data both work fine. There is no need to i
 * Microsoft.Owin.Cors in http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/
 * Microsoft.AspNet.WebApi.Cors in https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/enabling-cross-origin-requests-in-web-api
 
-### Add JTW Authorization in Web API Project
-In VS2015, Create a ASP.NET Web Application (.NET Framework) project using the Web API template, notice this template contains several packages that we have to install manually when using the Empty template, including
+### Add JTW Authorization in Web API Project with Individual User Accounts Authentication
+In VS2015/2017, Create a ASP.NET Web Application (.NET Framework) project using the Web API template, choose the Individual User Accounts for Authenctication (which is the default option in VS2015, in VS2017, the default is No Authentication). Then the project generated already contains packages that we have to install manually when using the Empty template (that template does not allow to choose Authentication), including
 * Microsoft.AspNet.WebApi.Owin
 * Microsoft.Owin.Host.SystemWeb
 * Microsoft.Owin.Security.OAuth
