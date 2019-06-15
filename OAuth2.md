@@ -190,5 +190,5 @@ That are all I need to do in the WebApi project. Then I can use Postman to test 
 the value back
 > [ "value1", "value2" ]
 
-=====Resources=====
+### Resources
 * [Secure a Web API with Individual Accounts and Local Login in ASP.NET Web API 2.2](https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/individual-accounts-in-web-api)
