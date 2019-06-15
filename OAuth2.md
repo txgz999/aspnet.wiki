@@ -1,6 +1,6 @@
 JWT: JSON Web Token
 
-OAuth: https://www.digitalocean.com/community/tutorials/an-introduction-to-oauth-2
+OAuth2: https://www.digitalocean.com/community/tutorials/an-introduction-to-oauth-2
 
 ### Add JWT Token Authorization in ASP.NET Web Application Starting From Empty Template
 Following the following articles
