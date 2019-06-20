@@ -94,7 +94,7 @@ The package Microsoft.Owin.Security.OAuth plays very important roles, it generat
 ### CORS
 CORS: Cross-Origin Resource Sharing
 
-Say my WebApi site is http://localhost:57525, now I create second site http://localhost:59586, and I want to send an ajax request to my WebApi site from browser in a page loaded from the second site. In the second site, I created a page with a login button and a getData button, when clicked the following code gets called:
+Say my WebApi site is http://localhost:57525, now I create second site http://localhost:59586, and I want to send an ajax request to my WebApi site from browser in a page loaded from the second site. That page contains a login button and a getData button, when clicking the following code get called:
 ```javascript
 function login() {
     $.ajax({
@@ -124,10 +124,10 @@ function getData() {
     });
 }
 ```
-The code above would not work because of the browser’s same-origin policy. The browser may still send request and the server may still send the response back, but that response would not be available to the javascript code. Error like the following would be seen in the Chrome development tool:
+The code above would not work because of the browser’s same-origin policy restriction. The browser may still send request to the server and the server may still send the response back, but that response would not be available to the javascript code. Error like the following would be seen in the Chrome development tool:
 > Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59586' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
 
-In order to make this call to work, we need to add CORS support to my WebApi project: add the following to
+In order to make this call to work, I need to add CORS support to my WebApi project: add the following
 ```xml
 <httpProtocol>
   <customHeaders>
