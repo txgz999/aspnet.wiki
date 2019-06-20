@@ -2,6 +2,8 @@ JWT: JSON Web Token
 
 OAuth2: https://www.digitalocean.com/community/tutorials/an-introduction-to-oauth-2
 
+The name “Bearer authentication” can be understood as “give access to the bearer of this token.” https://swagger.io/docs/specification/authentication/bearer-authentication/
+
 ### Add JWT Token Authorization in ASP.NET Web Application Starting From Empty Template
 Following the following articles
 * Asif Khan, [12 Steps to Token Authentication using OWIN](https://khanasif1.wordpress.com/2015/08/25/12-steps-to-token-authentication-using-owin/)
