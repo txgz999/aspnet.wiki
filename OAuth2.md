@@ -55,6 +55,7 @@ public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvide
     }
 }
 ```
+![](https://khanasif1.files.wordpress.com/2015/08/owner-resource-authentication-flow.jpg)
 * for testing purpose, create a secure api resource: TestController.cs
 ```C#
 [RoutePrefix("api/Test")]
