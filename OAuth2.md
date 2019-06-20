@@ -66,7 +66,7 @@ public class TestController: ApiController {
 }
 ```
 
-Test from postman
+Test from Postman
 * send a get request to http://localhost:57525/api/test, get response "Authorization has been denied for this request"
 * send a post request to http://localhost:57525/token with request body: 
 ```
