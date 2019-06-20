@@ -86,7 +86,7 @@ Bearer aoiOw1HkyfIBYjdBrz-5irfz7s_vWxCmSYSU8FBNYmvqzbsa1GGN-YboU2GUFHKsOduzXFbCc
 ```
 and get the response: "Hello World"
 
-The package Microsoft.Owin.Security.OAuth plays very important roles, it generates access token, as well as verifying the access token client provides. Although we specify the TokenEndpointPath value, but we do not provider a handler, that is because Microsoft.Owin.Security.OAuth handles request to that url.
+The package Microsoft.Owin.Security.OAuth plays very important roles, it generates access token, as well as verifies the access token client submits. Although we specify the TokenEndpointPath value, we do not to provide a handler, that is because Microsoft.Owin.Security.OAuth handles requests to that url.
 
 ### CORS
 CORS: Cross-Origin Resource Sharing
