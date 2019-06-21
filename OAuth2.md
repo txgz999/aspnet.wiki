@@ -58,6 +58,7 @@ public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvide
 }
 ```
 ![](https://khanasif1.files.wordpress.com/2015/08/owner-resource-authentication-flow.jpg)
+![](http://bitoftech.net/wp-content/uploads/2014/09/OAuthRoles.jpg)
 * for testing purpose, create a secure api resource: TestController.cs
 ```C#
 [RoutePrefix("api/Test")]
@@ -195,3 +196,4 @@ the value back
 
 ### Resources
 * [Secure a Web API with Individual Accounts and Local Login in ASP.NET Web API 2.2](https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/individual-accounts-in-web-api)
+* Taiseer Joudeh, [Decouple OWIN Authorization Server from Resource Server](http://bitoftech.net/2014/09/24/decouple-owin-authorization-server-resource-server-oauth-2-0-web-api/)
