@@ -32,6 +32,7 @@ public class Startup {
         };
         //Token Generation
         app.UseOAuthAuthorizationServer(oAuthServerOptions);
+        // Token Verification
         app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions());
     }
 }
@@ -158,6 +159,85 @@ Now the call to get token and get api data both work fine. There is no need to i
 * Microsoft.Owin.Cors in http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/
 * Microsoft.AspNet.WebApi.Cors in https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/enabling-cross-origin-requests-in-web-api
 
+### Decouple Authentication Server from Resource Server
+
+Taiseer Joudeh's article, [Decouple OWIN Authorization Server from Resource Server](http://bitoftech.net/2014/09/24/decouple-owin-authorization-server-resource-server-oauth-2-0-web-api/), explains that the bearer token is generated using the machine key, so to have separate authentication server and resource server, they have to have the same machine key.
+
+To set up an Authentication Server
+* create an ASP.NET Web Application project with the Empty template and with nothing selected for "Add folders and core references for"
+* install package Microsoft.Owin.Host.SystemWeb
+* install package Microsoft.Owin.Security.OAuth
+* create a class Startup.cs
+```C#
+public class Startup {
+    public void Configuration(IAppBuilder app) {
+        ConfigureOAuth(app);
+    }
+    public void ConfigureOAuth(IAppBuilder app) {
+        OAuthAuthorizationServerOptions oAuthServerOptions = new OAuthAuthorizationServerOptions() {
+            AllowInsecureHttp=true,
+            TokenEndpointPath = new PathString("/token"),
+            AccessTokenExpireTimeSpan=TimeSpan.FromDays(1),
+            Provider = new SimpleAuthorizationServerProvider()
+        };
+        //Token Generation
+        app.UseOAuthAuthorizationServer(oAuthServerOptions);
+    }
+}
+```
+* create a class SimpleAuthorizationServerProvider.cs, which verifies the user credential and generates JWT token
+```C#
+public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvider {
+    public override async Task ValidateClientAuthentication(OAuthValidateClientAuthenticationContext context) {
+        context.Validated();
+    }
+    public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context) {
+        //context.OwinContext.Response.Headers.Add("Access-Control-Allow-Origin", new[] { "*" });
+
+        if (context.UserName != "test" || context.Password != "test") {
+            context.SetError("invalid_grant", "The user name or password is incorrect.");
+            return;
+        }
+
+        var identity = new ClaimsIdentity(context.Options.AuthenticationType);
+        identity.AddClaim(new Claim("sub", context.UserName));
+        identity.AddClaim(new Claim("role", "user"));
+        context.Validated(identity);
+    }
+}
+```
+
+To setup a Resource Server:
+* create an ASP.NET Web Application project with the Empty template and with "Web API" selected for "Add folders and core references for" (or with the Empty template and with nothing selected for "Add folders and core references for" then install the package Microsoft.AspNet.WebApi, then create a WebApiConfig class)
+* install package Microsoft.Owin.Host.SystemWeb
+* install package Microsoft.AspNet.WebApi.Owin
+* install package Microsoft.Owin.Security.OAuth
+* create a class Startup.cs
+```C#
+public class Startup {
+    public void Configuration(IAppBuilder app) {
+        ConfigureOAuth(app); //Configure OAuth
+        HttpConfiguration config = new HttpConfiguration();
+        WebApiConfig.Register(config);
+        app.UseWebApi(config);
+    }
+    public void ConfigureOAuth(IAppBuilder app) {
+        // Token Verification
+        app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions());
+    }
+}
+```
+* for testing purpose, create a secure api resource: TestController.cs
+```C#
+[RoutePrefix("api/Test")]
+public class TestController: ApiController {
+    [Authorize]
+    public IHttpActionResult Get() {
+        return Ok("Hello World");
+    }
+}
+```
+
 ### Add JTW Authorization in Web API Project with Individual User Accounts Authentication
 In VS2015/2017, Create a ASP.NET Web Application (.NET Framework) project using the Web API template, choose the Individual User Accounts for Authenctication (which is the default option in VS2015, in VS2017, the default is No Authentication). Then the project generated already contains packages that we have to install manually when using the Empty template (that template does not allow to choose Authentication), including
 * Microsoft.AspNet.WebApi.Owin
@@ -196,4 +276,4 @@ the value back
 
 ### Resources
 * [Secure a Web API with Individual Accounts and Local Login in ASP.NET Web API 2.2](https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/individual-accounts-in-web-api)
-* Taiseer Joudeh, [Decouple OWIN Authorization Server from Resource Server](http://bitoftech.net/2014/09/24/decouple-owin-authorization-server-resource-server-oauth-2-0-web-api/) (this article explains the bearer token is generated using the machine key, so to have separate authorization server and resource server, they have to have the same machine key)
+
