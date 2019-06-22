@@ -3,8 +3,11 @@
 ![](http://bitoftech.net/wp-content/uploads/2014/09/OAuthRoles.jpg)
 
 The following terminology are used frequently in OAauth:
-* Resource: data, e.g. photos, articles, products, orders. 
-* Resource Owner: the person who owns the resource. In a corporate environment, the resource might be owned by the organization, and the person can be an employee there and thus has access to that resource
-* Resource Server: 
+* Resource: data, e.g. photos, articles, products, orders
+* Resource Owner: the person (user) who owns the resource. In a corporate environment, the resource might be owned by the organization, and the person can be an employee there and thus has access to that resource
+* Resource Server: a web server that stores the resource that the user needs to access
 * Authentication Server: a web server that holds user identity; it holds some secret of the user (e.g. username, password, email address) and can uses it to verify if the user is who he claims
 * Client: the software user uses, e.g. a browser, an APP on the phone
+
+The user owners the resource, but the resource is at the resource server. Not every user can access those resources. Only the resource owner can access those resources. Then how does the resource server know that the user who wants to access the resource has the right to access it, i.e. is the resource owner. That is the job of the authentication server. The authentication server can be the resource server itself (i.e. the resource server check user identify bu itself), or a separate server that the resource server trusts.
+
