@@ -212,3 +212,4 @@ Now the call to get token and get api data both work fine. There is no need to i
 * Asif Khan, [12 Steps to Token Authentication using OWIN](https://khanasif1.wordpress.com/2015/08/25/12-steps-to-token-authentication-using-owin/)
 * Taiseer Joudeh, [Token Based Authentication using ASP.NET Web API 2, Owin, and Identity](http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/)
 * Taiseer Joudeh, [Decouple OWIN Authorization Server from Resource Server](http://bitoftech.net/2014/09/24/decouple-owin-authorization-server-resource-server-oauth-2-0-web-api/)
+* [Secure a Web API with Individual Accounts and Local Login in ASP.NET Web API 2.2](https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/individual-accounts-in-web-api)
