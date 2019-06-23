@@ -17,7 +17,7 @@ There needs an extra conderation when the client is a browser. The browser downl
 ### Implements Authentication Server
 
 Develop a Authentication Server Site in VS 2015/2017:
-* create an ASP.NET Web Application project with the Empty template and with "Web API" selected for "Add folders and core references for"
+* create an ASP.NET Web Application project with the Empty template and with nothing selected for "Add folders and core references for"
 * install package Microsoft.Owin.Host.SystemWeb (OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline), which contains Microsoft.Owin.Host.SystemWeb.dll
 * install package Microsoft.Owin.Security.OAuth (OWIN Middleware that enables an application to support any standard OAuth 2.0 authentication workflow), which contains Microsoft.Owin.Security.OAuth.dll
 * create a class Startup.cs
@@ -58,6 +58,38 @@ public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvide
 ```
 
 ### Implements Resource Server
+
+Develop a Resource Server Site in VS 2015/2017:
+* create an ASP.NET Web Application project with the Empty template and with "Web API" selected for "Add folders and core references for"
+* install package Microsoft.Owin.Host.SystemWeb
+* install package Microsoft.Owin.Security.OAuth
+* install package Microsoft.AspNet.WebApi.Owin (OWIN Middleware that allows you to host ASP.NET Web API within an OWIN server and provides access to additional OWIN features), which contains System.Web.Http.Owin.dll
+* create a class Startup.cs
+```C#
+public class Startup {
+    public void Configuration(IAppBuilder app) {
+        ConfigureOAuth(app); //Configure OAuth
+        HttpConfiguration config = new HttpConfiguration();
+        WebApiConfig.Register(config);
+        app.UseWebApi(config);
+    }
+    public void ConfigureOAuth(IAppBuilder app) {
+        app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions()); // Token Verification
+    }
+}
+```
+* as demo, create a secure api resource endpoint: TestController.cs
+```C#
+[RoutePrefix("api/Test")]
+public class TestController: ApiController {
+    [Authorize]
+    public IHttpActionResult Get() {
+        return Ok("Hello World");
+    }
+}
+```
+
+There are some alternative way to create such application. In the first step, we can create an ASP.NET Web Application project with the Empty template and with nothing selected for "Add folders and core references for", then we need to install the package Microsoft.AspNet.WebApi, and create a WebApiConfig class.
 
 ### Postman as Client
 
