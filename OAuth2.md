@@ -12,7 +12,7 @@ The following terminology are used frequently in OAauth:
 
 The user owners the resource, but the resource is at the resource server. Not every user can access those resources. Only the resource owner can access those resources. Then how does the resource server know that the user who wants to access the resource has the right to access it, i.e. is the resource owner. That is the job of the authentication server. The authentication server can be the resource server itself (i.e. the resource server check user identify by itself), or a separate server that the resource server trusts.
 
-There needs an extra conderation when the client is a browser. The browser downloads and displays web pages and run code from any web server. So the browser puts some restrictions on what the code it runs can do. The web server that the browser gets the current web page from is called origin. When the code on the web page tries to communicate with other web servers. The browser may do as the code commands, but it normally would not give the data it gets from other web servers to the code it runs. This is called same origin policy. To allow a page to use cross origin call, the server that gets such calls needs to indicate in the response headers that it allows the origin of the web page that makes the call, which is an indication to the browser that it should pass the response to the code that makes the call. This feature is called CORS (Cross Origin Resource Sharing). Notice that this is a special browser feature to remove a browser restriction. Other clients such as APP on cell phone have no such need.
+There needs an extra consideration when the client is a browser. The browser downloads and displays web pages and run code from any web server. So the browser puts some restrictions on what the code it runs can do. The web server that the browser gets the current web page from is called origin. When the code on the web page tries to communicate with other web servers. The browser may do as the code commands, but it normally would not give the data it gets from other web servers to the code it runs. This is called same origin policy. To allow a page to use cross origin call, the server that gets such calls needs to indicate in the response headers that it allows the origin of the web page that makes the call, which is an indication to the browser that it should pass the response to the code that makes the call. This feature is called CORS (Cross Origin Resource Sharing). Notice that this is a special browser feature to remove a browser restriction. Other clients such as APP on cell phone have no such need.
 
 ### Implements Authentication Server
 
@@ -80,7 +80,7 @@ public void ConfigureAuth(IAppBuilder app) {
 }
 ```
 
-The package Microsoft.Owin.Security.OAuth plays very important roles, it generates access token, as well as verifies the access token client submits. Although we specify the TokenEndpointPath value, we do not to provide a handler, that is because Microsoft.Owin.Security.OAuth handles requests to that url.
+The package Microsoft.Owin.Security.OAuth plays the central role to support OAuth2. It generates access token, as well as verifies the access token client submits. Although we specify the TokenEndpointPath value, we do not to provide a handler, that is because Microsoft.Owin.Security.OAuth handles requests to that url.
 
 ### Implements Resource Server
 
@@ -144,6 +144,67 @@ Bearer aoiOw1HkyfIBYjdBrz-5irfz7s_vWxCmSYSU8FBNYmvqzbsa1GGN-YboU2GUFHKsOduzXFbCc
 and get the response: "Hello World"
 
 ### Browser as Client
+
+For browser to be a client, we need to consider where the web page the browser displays comes from. Thus we need to create another web site, say http://localhost:57549, to provide a web page. This page can be just a regular html page. It contains a login button and a getData button, when clicking these buttons, the following code get called respectively:
+```javascript
+function login() {
+    $.ajax({
+        type: "POST",
+        url: "http://localhost:57525/token",
+        data: "grant_type=password&username=test&password=test",
+        success: function (result) {
+            localStorage.setItem("access_token", result.access_token);
+        },
+        error: function (a, b, c) {
+            alert('error: ' + b);
+        }
+    });
+}
+
+function getData() {
+    var access_token = localStorage.getItem("access_token");
+    $.ajax({
+        url: "http://localhost:57525/api/test",
+        headers: { 'Authorization': 'Bearer ' + access_token },
+        success: function (result) {
+            alert('success: ' + result);
+        },
+        error: function (a, b, c) {
+            alert('error: ' + b);
+        }
+    });
+}
+```
+The code above would not work without CORS settings on the authentication server and on the resource server. Without them,  error like the following would be seen in the Chrome development tool:
+> Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59549' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+
+In order to make this call to work, I need to add CORS support to my authentication server and resource server projects: add the following
+```xml
+<httpProtocol>
+  <customHeaders>
+    <add name="Access-Control-Allow-Origin" value="http://localhost:59549" />
+    <add name="Access-Control-Allow-Methods" value="*" />
+    <add name="Access-Control-Allow-Headers" value="*" />
+    <add name="Access-Control-Allow-Credentials" value="true" />
+  </customHeaders>
+</httpProtocol>
+```
+to the system.webServer section in web.config file. I also have to remove the following section from the same file if exists:
+```xml
+    <handlers>
+      <remove name="ExtensionlessUrlHandler-Integrated-4.0" />
+      <remove name="OPTIONSVerbHandler" />
+      <remove name="TRACEVerbHandler" />
+      <add name="ExtensionlessUrlHandler-Integrated-4.0" path="*." verb="*" type="System.Web.Handlers.TransferRequestHandler" preCondition="integratedMode,runtimeVersionv4.0" />
+    </handlers>
+```
+because otherwise the following error occurs:
+> Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59549' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
+This section was added by the Microsoft.AspNet.WebApi.Core package (as seen in its Content\web.config.transform file), which is a dependency of Microsoft.AspNet.WebApi.Owin (seen from the PackageReference->Dependencies tab on https://www.nuget.org/packages/Microsoft.AspNet.WebApi.Owin/).
+
+Now the call to get token and get api data both work fine. There is no need to install any extra Nuget packages, although though some relevant packages provide more granular controls The following packages are available:
+* Microsoft.Owin.Cors in http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/, to be used for non-webapi applications
+* Microsoft.AspNet.WebApi.Cors in https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/enabling-cross-origin-requests-in-web-api, to be used for webapi applications
 
 ### Resources
 
