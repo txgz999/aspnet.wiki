@@ -200,6 +200,7 @@ to the system.webServer section in web.config file. I also have to remove the fo
 ```
 because otherwise the following error occurs:
 > Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59549' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.
+
 This section was added by the Microsoft.AspNet.WebApi.Core package (as seen in its Content\web.config.transform file), which is a dependency of Microsoft.AspNet.WebApi.Owin (seen from the PackageReference->Dependencies tab on https://www.nuget.org/packages/Microsoft.AspNet.WebApi.Owin/).
 
 Now the call to get token and get api data both work fine. There is no need to install any extra Nuget packages, although though some relevant packages provide more granular controls The following packages are available:
