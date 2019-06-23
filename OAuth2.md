@@ -16,11 +16,52 @@ There needs an extra conderation when the client is a browser. The browser downl
 
 ### Implements Authentication Server
 
+Develop a Authentication Server Site in VS 2015/2017:
+* create an ASP.NET Web Application project with the Empty template and with "Web API" selected for "Add folders and core references for"
+* install package Microsoft.Owin.Host.SystemWeb (OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline), which contains Microsoft.Owin.Host.SystemWeb.dll
+* install package Microsoft.Owin.Security.OAuth (OWIN Middleware that enables an application to support any standard OAuth 2.0 authentication workflow), which contains Microsoft.Owin.Security.OAuth.dll
+* create a class Startup.cs
+```C#
+public class Startup {
+    public void Configuration(IAppBuilder app) {
+        ConfigureOAuth(app); //Configure OAuth
+    }
+    public void ConfigureOAuth(IAppBuilder app) {
+        OAuthAuthorizationServerOptions oAuthServerOptions = new OAuthAuthorizationServerOptions() {
+            AllowInsecureHttp=true,
+            TokenEndpointPath = new PathString("/token"),
+            AccessTokenExpireTimeSpan=TimeSpan.FromDays(1),
+            Provider = new SimpleAuthorizationServerProvider()
+        };
+        app.UseOAuthAuthorizationServer(oAuthServerOptions); //Token Generation
+    }
+}
+```
+* create a class SimpleAuthorizationServerProvider.cs, which verifies the user credential and generates JWT token
+```C#
+public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvider {
+    public override async Task ValidateClientAuthentication(OAuthValidateClientAuthenticationContext context) {
+        context.Validated();
+    }
+    public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context) {
+        if (context.UserName != "test" || context.Password != "test") {
+            context.SetError("invalid_grant", "The user name or password is incorrect.");
+            return;
+        }
+
+        var identity = new ClaimsIdentity(context.Options.AuthenticationType);
+        identity.AddClaim(new Claim("sub", context.UserName));
+        identity.AddClaim(new Claim("role", "user"));
+        context.Validated(identity);
+    }
+}
+```
+
 ### Implements Resource Server
 
 ### Postman as Client
 
-### CORS and Browser as Client
+### Browser as Client
 
 ### Resources
 
