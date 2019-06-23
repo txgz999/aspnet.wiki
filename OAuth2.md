@@ -12,4 +12,18 @@ The following terminology are used frequently in OAauth:
 
 The user owners the resource, but the resource is at the resource server. Not every user can access those resources. Only the resource owner can access those resources. Then how does the resource server know that the user who wants to access the resource has the right to access it, i.e. is the resource owner. That is the job of the authentication server. The authentication server can be the resource server itself (i.e. the resource server check user identify by itself), or a separate server that the resource server trusts.
 
-There needs an extra conderation when the client is a browser. The browser downloads and displays web pages and run code from any web server. So the browser puts some restrictions on what the code it runs can do. The web server that the browser gets the current web page from is called origin. When the code on the web page tries to communicate with other web servers. The browser may do as the code commands, but it normally would not give the data it gets from other web servers to the code it runs. This is called same origin policy. 
+There needs an extra conderation when the client is a browser. The browser downloads and displays web pages and run code from any web server. So the browser puts some restrictions on what the code it runs can do. The web server that the browser gets the current web page from is called origin. When the code on the web page tries to communicate with other web servers. The browser may do as the code commands, but it normally would not give the data it gets from other web servers to the code it runs. This is called same origin policy.
+
+### Implements Authentication Server
+
+### Implements Resource Server
+
+### Postman as Client
+
+### CORS and Browser as Client
+
+### Resources
+
+* Asif Khan, [12 Steps to Token Authentication using OWIN](https://khanasif1.wordpress.com/2015/08/25/12-steps-to-token-authentication-using-owin/)
+* Taiseer Joudeh, [Token Based Authentication using ASP.NET Web API 2, Owin, and Identity](http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/)
+* Taiseer Joudeh, [Decouple OWIN Authorization Server from Resource Server](http://bitoftech.net/2014/09/24/decouple-owin-authorization-server-resource-server-oauth-2-0-web-api/)
