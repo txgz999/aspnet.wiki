@@ -80,6 +80,8 @@ public void ConfigureAuth(IAppBuilder app) {
 }
 ```
 
+The package Microsoft.Owin.Security.OAuth plays very important roles, it generates access token, as well as verifies the access token client submits. Although we specify the TokenEndpointPath value, we do not to provide a handler, that is because Microsoft.Owin.Security.OAuth handles requests to that url.
+
 ### Implements Resource Server
 
 Develop a Resource Server Site in VS 2015/2017:
@@ -117,6 +119,28 @@ There are some alternative way to create such application. In the first step, we
 If we use the Web API template and choose the Individual User Accounts for Authentication, then we do not need to install any packages.
 
 ### Postman as Client
+
+Say the url of our authentication server is http://localhost:57538, and the url of our resource server is http://localhost:57525.
+
+Test from Postman
+* send a get request to http://localhost:57525/api/test, get response "Authorization has been denied for this request"
+* send a post request to http://localhost:57538/token with request body: 
+```
+grant_type=password&username=test&password=test
+```
+get response similar to the following:
+```
+{
+    "access_token": "aoiOw1HkyfIBYjdBrz-5irfz7s_vWxCmSYSU8FBNYmvqzbsa1GGN-YboU2GUFHKsOduzXFbCc5JHS6LXaMg47dh7260gY38yUFsgL6q-uippb2iiIF3Tz0Z1VKKmUN3vRHjTZD1yUYdKCpQt3RYqgWXckiVelC8aIQrjPUUVbToGnLadPaQdsAKwAQ7mpgW9JZIHSOfYTMi8z1w1v0Sd3l1TU7C3r1WzstgsUBnbIhw",
+    "token_type": "bearer",
+    "expires_in": 86399
+}
+```
+* send a get request to http://localhost:57525/api/test with the authentication header: 
+```
+Bearer aoiOw1HkyfIBYjdBrz-5irfz7s_vWxCmSYSU8FBNYmvqzbsa1GGN-YboU2GUFHKsOduzXFbCc5JHS6LXaMg47dh7260gY38yUFsgL6q-uippb2iiIF3Tz0Z1VKKmUN3vRHjTZD1yUYdKCpQt3RYqgWXckiVelC8aIQrjPUUVbToGnLadPaQdsAKwAQ7mpgW9JZIHSOfYTMi8z1w1v0Sd3l1TU7C3r1WzstgsUBnbIhw
+```
+and get the response: "Hello World"
 
 ### Browser as Client
 
