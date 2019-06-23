@@ -57,6 +57,29 @@ public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvide
 }
 ```
 
+As an alternative to the first step, we can also create a ASP.NET Web Application (.NET Framework) project using the Web API template, choose the Individual User Accounts for Authenctication (which is the default option in VS2015, in VS2017, the default is No Authentication). Then the project generated already contains all the packages that we have to install manually when using the Empty template (that template does not allow to choose Authentication). In this approach, a Startup.cs already exists contain a partial class Startup. The other part of the class definition is in App_Start/Startup.Auth.cs, which contains the method ConfigureAuth. It seems to me the code there is for authenticate user from a third party (e.g. Google). We can modify it a little to use our SimpleAuthorizationServerProvider class:
+```C#
+public static OAuthAuthorizationServerOptions OAuthOptions { get; private set; }
+public static string PublicClientId { get; private set; }
+
+// For more information on configuring authentication, please visit http://go.microsoft.com/fwlink/?LinkId=301864
+public void ConfigureAuth(IAppBuilder app) {
+    // Configure the application for OAuth based flow
+    PublicClientId = "self";
+    OAuthOptions = new OAuthAuthorizationServerOptions {
+        TokenEndpointPath = new PathString("/Token"),
+        Provider = new SimpleAuthorizationServerProvider(),
+        AuthorizeEndpointPath = new PathString("/api/Account/ExternalLogin"),
+        AccessTokenExpireTimeSpan = TimeSpan.FromDays(14),
+        // In production mode set AllowInsecureHttp = false
+        AllowInsecureHttp = true
+    };
+
+    // Enable the application to use bearer tokens to authenticate users
+    app.UseOAuthBearerTokens(OAuthOptions);
+}
+```
+
 ### Implements Resource Server
 
 Develop a Resource Server Site in VS 2015/2017:
@@ -89,7 +112,9 @@ public class TestController: ApiController {
 }
 ```
 
-There are some alternative way to create such application. In the first step, we can create an ASP.NET Web Application project with the Empty template and with nothing selected for "Add folders and core references for", then we need to install the package Microsoft.AspNet.WebApi, and create a WebApiConfig class.
+There are some alternative way to create such application. In the first step, we can create an ASP.NET Web Application project with the Empty template and with nothing selected for "Add folders and core references for", then we need to install the package Microsoft.AspNet.WebApi, and create a WebApiConfig class. 
+
+If we use the Web API template and choose the Individual User Accounts for Authentication, then we do not need to install any packages.
 
 ### Postman as Client
 
