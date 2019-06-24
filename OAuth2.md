@@ -81,6 +81,9 @@ public void ConfigureAuth(IAppBuilder app) {
 }
 ```
 
+The `UseOAuthBearerTokens` method used above can be considered as a combination of `UseOAuthAuthorizationServer`
+and `UseOAuthBearerAuthentication` (see https://stackoverflow.com/questions/28048355/). The source of it can be found at https://github.com/aspnet/AspNetIdentity/blob/master/src/Microsoft.AspNet.Identity.Owin/Extensions/AppBuilderExtensions.cs
+
 The package Microsoft.Owin.Security.OAuth plays the central role to support OAuth2. It generates access token, as well as verifies the access token client submits. Although we specify the TokenEndpointPath value, we do not to provide a handler, that is because Microsoft.Owin.Security.OAuth handles requests to that url.
 
 ### Implements Resource Server
