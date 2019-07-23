@@ -1,3 +1,10 @@
+OAuth supports various scenarios of authentication and authorizations. The one we will discuss below is the Resource Owner Password Credentials Grant flow. https://docs.microsoft.com/en-us/aspnet/aspnet/overview/owin-and-katana/owin-oauth-20-authorization-server
+> The resource owner password credentials grant type is suitable in cases where the resource owner has a trust relationship with the client, such as the device operating system or a highly privileged application.  The authorization server should take special care when enabling this grant type and only allow it when other flows are not viable.
+
+> This grant type is suitable for clients capable of obtaining the resource owner's credentials (username and password, typically using an interactive form).  It is also used to migrate existing clients using direct authentication schemes such as HTTP Basic or Digest authentication to OAuth by converting the stored credentials to an access token.
+
+https://tools.ietf.org/html/rfc6749#section-4.3
+
 ### OAuth Roles
 
 ![](http://bitoftech.net/wp-content/uploads/2014/09/OAuthRoles.jpg)
