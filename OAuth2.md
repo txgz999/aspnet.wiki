@@ -5,6 +5,8 @@ OAuth supports various scenarios of authentication and authorizations. The one w
 
 https://tools.ietf.org/html/rfc6749#section-4.3
 
+As stated above, this flow requires the resource owner to fully trust the client, so it is willing to supply username and password to the client, then the client uses these information to communicate with authentication server and resource server.
+
 ### OAuth Roles
 
 ![](http://bitoftech.net/wp-content/uploads/2014/09/OAuthRoles.jpg)
