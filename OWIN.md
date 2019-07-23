@@ -1,5 +1,5 @@
-OWIN (Open Web Interface for .NET): defines a standard interface between .NET web servers and web applications. The goal of the OWIN interface is to decouple server and application, encourage the development of simple modules for .NET web development, and, by being an open standard, stimulate the open source ecosystem of .NET web development tools.
-http://owin.org
+OWIN (Open Web Interface for .NET): from http://owin.org
+> defines a standard interface between .NET web servers and web applications. The goal of the OWIN interface is to decouple server and application, encourage the development of simple modules for .NET web development, and, by being an open standard, stimulate the open source ecosystem of .NET web development tools.
 
 ### Self-Host OWIN
 * [Use OWIN to Self-Host ASP.NET Web API](https://docs.microsoft.com/en-us/aspnet/web-api/overview/hosting-aspnet-web-api/use-owin-to-self-host-web-api)
