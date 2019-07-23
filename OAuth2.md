@@ -2,7 +2,7 @@
 
 ![](http://bitoftech.net/wp-content/uploads/2014/09/OAuthRoles.jpg)
 
-The following terminology are used frequently in OAauth:
+The following terminology are used frequently in OAuth:
 * Resource: data, e.g. photos, articles, products, orders
 * Resource Owner: the person (user) who owns the resource. In a corporate environment, the resource might be owned by the organization, and the person can be an employee there and thus has access to that resource
 * Resource Server: a web server that stores the resource that the user needs to access
