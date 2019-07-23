@@ -6,7 +6,7 @@ The following terminology are used frequently in OAuth:
 * Resource: data, e.g. photos, articles, products, orders
 * Resource Owner: the person (user) who owns the resource. In a corporate environment, the resource might be owned by the organization, and the person can be an employee there and thus has access to that resource
 * Resource Server: a web server that stores the resource that the user needs to access
-* Authentication Server: a web server that holds user identity; it holds some secret of the user (e.g. username, password, email address) and can uses it to verify if the user is who he claims
+* Authorization Server: a web server that holds user identity; it holds some secret of the user (e.g. username, password, email address) and can uses it to verify if the user is who he claims
 * Client: the software user uses, e.g. a browser, an APP on the phone. The user uses the client to talk to the resource servers and the authentication server. The client often consumes the resource
 * Token: the resource server does not communicate with the authentication server directly. Instead both communicate with the client only. So once authentication server verifies the user, it has to return the client certain user-specific data, so the client can use it to prove to the resource server who the current user is. That data cannot be the user name alone or even additional user information such as user’s email address, since the resource server has no way to distinguish if such information really comes from the authentication server or is made up by the client. Therefore the data the authentication server passes back to the client should contain user data but also information that can convince the resource server that the data comes from the authentication server. We call the data that the authentication server passes back to the client a token
 * Bearer Token: a special token discussed below. The name "Bearer authentication" can be understood as "give access to the bearer of this token" (see https://swagger.io/docs/specification/authentication/bearer-authentication/)
@@ -22,7 +22,7 @@ There needs an extra consideration when the client is a browser. The browser dow
 
 ### Implements Authentication Server
 
-Develop a Authentication Server Site in VS 2015/2017:
+Develop an Authentication Server Site in VS 2015/2017:
 * create an ASP.NET Web Application project with the Empty template and with nothing selected for "Add folders and core references for"
 * install package Microsoft.Owin.Host.SystemWeb (OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline), which contains Microsoft.Owin.Host.SystemWeb.dll
 * install package Microsoft.Owin.Security.OAuth (OWIN Middleware that enables an application to support any standard OAuth 2.0 authentication workflow), which contains Microsoft.Owin.Security.OAuth.dll
