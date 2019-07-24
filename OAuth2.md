@@ -5,7 +5,7 @@ OAuth supports various scenarios of authentication and authorizations. The one w
 
 https://tools.ietf.org/html/rfc6749#section-4.3
 
-As stated above, this flow requires the resource owner to fully trust the client, so it is willing to supply username and password to the client, then the client uses these information to communicate with authentication server and resource server.
+As stated above, this flow requires the resource owner to fully trust the client, so the owner is willing to supply username and password to the client, then the client uses these information to communicate with authorization server and resource server.
 
 ### OAuth Roles
 
@@ -15,26 +15,26 @@ The following terminology are used frequently in OAuth:
 * Resource: data, e.g. photos, articles, products, orders
 * Resource Owner: the person (user) who owns the resource. In a corporate environment, the resource might be owned by the organization, and the person can be an employee there and thus has access to that resource
 * Resource Server: a web server that stores the resource that the user needs to access
-* Authorization Server: a web server that holds user identity; it holds some secret of the user (e.g. username, password, email address) and can uses it to verify if the user is who he claims
-* Client: the software user uses, e.g. a browser, an APP on the phone. The user uses the client to talk to the resource servers and the authentication server. The client often consumes the resource
-* Token: the resource server does not communicate with the authentication server directly. Instead both communicate with the client only. So once authentication server verifies the user, it has to return the client certain user-specific data, so the client can use it to prove to the resource server who the current user is. That data cannot be the user name alone or even additional user information such as user’s email address, since the resource server has no way to distinguish if such information really comes from the authentication server or is made up by the client. Therefore the data the authentication server passes back to the client should contain user data but also information that can convince the resource server that the data comes from the authentication server. We call the data that the authentication server passes back to the client a token
+* Authorization Server: a web server that holds user identity and can decide what the user can do; it holds some secret of the user (e.g. username, password, email address) and can uses it to verify if the user is who he claims
+* Client: the software user uses, e.g. a browser, an APP on the phone. The user uses the client to talk to the resource servers and the authorization server. The client often consumes the resource
+* Token: the resource server does not communicate with the authorization server directly. Instead both communicate with the client only. So once authorization server verifies the user, it has to return the client certain user-specific data, so the client can use it to prove to the resource server who the current user is. That data cannot be the user name alone or even additional user information such as user’s email address, since the resource server has no way to distinguish if such information really comes from the authorization server or is made up by the client. Therefore the data the authorization server passes back to the client should contain user data but also information that can convince the resource server that the data comes from the authorization server. We call the data that the authorization server passes back to the client a token
 * Bearer Token: a special token discussed below. The name "Bearer authentication" can be understood as "give access to the bearer of this token" (see https://swagger.io/docs/specification/authentication/bearer-authentication/)
 
-The user owners the resource, but the resource is stored on the resource server. Not every user can access those resources. Only the resource owner can access them. Then how does the resource server know that the user who wants to access the resource has the right to access it, i.e. is the resource owner? That is the job of the authentication server. The authentication server can be the resource server itself (i.e. the resource server checks user identify by itself), or a separate server that the resource server trusts.
+The user owns the resource, but the resource is stored on the resource server. Not every user can access those resources. Only the resource owner can access them. Then how does the resource server know that the user who wants to access the resource has the right to access it, i.e. is the resource owner? That is the job of the authorization server. The authorization server can be the resource server itself (i.e. the resource server checks user identify by itself), or a separate server that the resource server trusts.
 
 We are mostly interested in the following scenario:
 * client: a web browser displaying a web page coming from an Angular web site A
-* authentication server: an ASP.NET site B
+* authorization server: an ASP.NET site B
 * resource server: an ASP.NET WebApi site C
 
-There needs an extra consideration when the client is a browser. The browser downloads and displays web pages and run code from any web server. So the browser puts some restrictions on what the code it runs can do. The web server that the browser gets the current web page from is called `origin`. When the code on the web page tries to communicate with other web servers (e.g. the resource server, the authentication server), the browser may do as the code commands, but it normally would not pass the data it gets from other web servers to the code it runs. This is called same origin policy. Notice this policy does not prevent code downloaded from one web server to send request to another server, i.e. it does not prevent the Cross-Site Scripting (XSS) attacks (a hacker inserts their malicious code into your web page to grab information from the current page and sends to their server). It only prevents code on this page to access the response of its call to the second server. To allow the code on a page to use cross origin call, i.e. to make a call to another server and access the response, the server that gets such calls needs to indicate in the response headers that it allows the origin of the web page that makes the call, which is an indication to the browser that it should pass the response to the code that makes the call. This feature is called CORS (Cross Origin Resource Sharing). Notice that this is a special browser feature to remove a browser restriction. Other clients such as APP on cell phone have no such need.
+There needs an extra consideration when the client is a browser. The browser downloads and displays web pages and run code from any web server. So the browser puts some restrictions on what the code it runs can do. The web server that the browser gets the current web page from is called `origin`. When the code on the web page tries to communicate with other web servers (e.g. the resource server, the authorization server), the browser may do as the code commands, but it normally would not pass the data it gets from other web servers to the code it runs. This is called same origin policy. Notice this policy does not prevent code downloaded from one web server to send request to another server, i.e. it does not prevent the Cross-Site Scripting (XSS) attacks (a hacker inserts their malicious code into your web page to grab information from the current page and sends to their server). It only prevents code on this page to access the response of its call to the second server. To allow the code on a page to use cross origin call, i.e. to make a call to another server and access the response, the server that gets such calls needs to indicate in the response headers that it allows the origin of the web page that makes the call, which is an indication to the browser that it should pass the response to the code that makes the call. This feature is called CORS (Cross Origin Resource Sharing). Notice that this is a special browser feature to remove a browser restriction. Other clients such as APP on cell phone have no such need.
 
-### Implements Authentication Server
+### Implements Authorization Server
 
-Develop an Authentication Server Site in VS 2015/2017:
+Develop an Authorization Server Site in VS 2015/2017:
 * create an ASP.NET Web Application project with the Empty template and with nothing selected for "Add folders and core references for"
 * install package Microsoft.Owin.Host.SystemWeb (OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline), which contains Microsoft.Owin.Host.SystemWeb.dll
-* install package Microsoft.Owin.Security.OAuth (OWIN Middleware that enables an application to support any standard OAuth 2.0 authentication workflow), which contains Microsoft.Owin.Security.OAuth.dll
+* install package Microsoft.Owin.Security.OAuth (OWIN Middleware that enables an application to support any standard OAuth 2.0 authorization workflow), which contains Microsoft.Owin.Security.OAuth.dll
 * create a class Startup.cs
 ```C#
 public class Startup {
@@ -137,7 +137,7 @@ public class TestController: ApiController {
     }
 }
 ```
-* we need to make the authentication server site and the resource server site to use the same machine key. The reason is bearer token is generated using the machine key, so if both sites have the same machine key, then the resource server can verify the token generated by the authentication server
+* we need to make the authorization server site and the resource server site to use the same machine key. The reason is bearer token is generated using the machine key, so if both sites have the same machine key, then the resource server can verify the token generated by the authorization server
 
 There are some alternative way to create such application. In the first step, we can create an ASP.NET Web Application project with the Empty template and with nothing selected for "Add folders and core references for", then we need to install the package Microsoft.AspNet.WebApi, and create a WebApiConfig class. 
 
@@ -145,7 +145,7 @@ If we use the Web API template and choose the Individual User Accounts for Authe
 
 ### Postman as Client
 
-Say the url of our authentication server is http://localhost:57538, and the url of our resource server is http://localhost:57525.
+Say the url of our authorization server is http://localhost:57538, and the url of our resource server is http://localhost:57525.
 
 Test from Postman
 * send a get request to http://localhost:57525/api/test, get response "Authorization has been denied for this request"
@@ -199,10 +199,10 @@ function getData() {
     });
 }
 ```
-The code above would not work without CORS settings on the authentication server and on the resource server. Without them,  error like the following would be seen in the Chrome development tool:
+The code above would not work without CORS settings on the authorization server and on the resource server. Without them,  error like the following would be seen in the Chrome development tool:
 > Access to XMLHttpRequest at 'http://localhost:57525/api/test' from origin 'http://localhost:59549' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
 
-In order to make this call to work, I need to add CORS support to my authentication server and resource server projects: add the following
+In order to make this call to work, I need to add CORS support to my authorization server and resource server projects: add the following
 ```xml
 <httpProtocol>
   <customHeaders>
