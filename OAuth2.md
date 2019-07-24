@@ -39,7 +39,7 @@ Develop an Authorization Server Site in VS 2015/2017/2019:
 ```C#
 public class Startup {
     public void Configuration(IAppBuilder app) {
-        ConfigureOAuth(app); //Configure OAuth
+        ConfigureOAuth(app);
     }
     public void ConfigureOAuth(IAppBuilder app) {
         OAuthAuthorizationServerOptions oAuthServerOptions = new OAuthAuthorizationServerOptions() {
@@ -68,6 +68,33 @@ public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvide
         identity.AddClaim(new Claim("sub", context.UserName));
         identity.AddClaim(new Claim("role", "user"));
         context.Validated(identity);
+    }
+}
+```
+
+We can also combine these two classes into one class (see https://stackoverflow.com/questions/26755573/how-to-implement-oauth2-server-in-asp-net-mvc-5-and-web-api-2):
+```C#
+public class Startup {
+    public void ConfigureOAuth(IAppBuilder app) {
+        OAuthAuthorizationServerOptions oAuthServerOptions = new OAuthAuthorizationServerOptions() {
+            AllowInsecureHttp = true,
+            TokenEndpointPath = new PathString("/token"),
+            AccessTokenExpireTimeSpan = TimeSpan.FromDays(1),
+            Provider = new OAuthAuthorizationServerProvider() {
+                OnValidateClientAuthentication = async (context) => {
+                    context.Validated();
+                },
+                OnGrantResourceOwnerCredentials = async (context) => {
+                    if (context.UserName == "test" && context.Password == "test") {
+                        ClaimsIdentity identity = new ClaimsIdentity(context.Options.AuthenticationType);
+                        identity.AddClaim(new Claim("sub", context.UserName));
+                        identity.AddClaim(new Claim("role", "user"));
+                        context.Validated(oAuthIdentity);
+                    }
+                }
+            }
+        };
+        app.UseOAuthAuthorizationServer(oAuthServerOptions); //Token Generation
     }
 }
 ```
