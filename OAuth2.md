@@ -31,7 +31,7 @@ There needs an extra consideration when the client is a browser. The browser dow
 
 ### Implements Authorization Server
 
-Develop an Authorization Server Site in VS 2015/2017:
+Develop an Authorization Server Site in VS 2015/2017/2019:
 * create an ASP.NET Web Application project with the Empty template and with nothing selected for "Add folders and core references for"
 * install package Microsoft.Owin.Host.SystemWeb (OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline), which contains Microsoft.Owin.Host.SystemWeb.dll
 * install package Microsoft.Owin.Security.OAuth (OWIN Middleware that enables an application to support any standard OAuth 2.0 authorization workflow), which contains Microsoft.Owin.Security.OAuth.dll
@@ -72,7 +72,7 @@ public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvide
 }
 ```
 
-As an alternative to the first step, we can also create a ASP.NET Web Application (.NET Framework) project using the Web API template, choose the Individual User Accounts for Authenctication (which is the default option in VS2015, in VS2017, the default is No Authentication). Then the project generated already contains all the packages that we have to install manually when using the Empty template (that template does not allow to choose Authentication). In this approach, a Startup.cs already exists contain a partial class Startup. The other part of the class definition is in App_Start/Startup.Auth.cs, which contains the method ConfigureAuth. It seems to me the code there is for authenticate user from a third party (e.g. Google). We can modify it a little to use our SimpleAuthorizationServerProvider class:
+As an alternative to the first step, we can also create a ASP.NET Web Application (.NET Framework) project using the Web API template, choose the Individual User Accounts for Authenctication (which is the default option in VS2015, in VS2017, the default is No Authentication). Then the project generated already contains all the packages that we have to install manually when using the Empty template (that template does not allow to choose Authentication). In this approach, a Startup.cs already exists and contains a partial class Startup. The other part of the class definition is in App_Start/Startup.Auth.cs, which contains the method ConfigureAuth. It seems to me that the code there is for authenticate user from a third party (e.g. Google). We can modify it a little to use our SimpleAuthorizationServerProvider class:
 ```C#
 public static OAuthAuthorizationServerOptions OAuthOptions { get; private set; }
 public static string PublicClientId { get; private set; }
