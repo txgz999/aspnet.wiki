@@ -34,7 +34,7 @@ There needs an extra consideration when the client is a browser. The browser dow
 Develop an Authorization Server Site in VS 2015/2017/2019:
 * create an ASP.NET Web Application project with the Empty template and with nothing selected for "Add folders and core references for"
 * install package Microsoft.Owin.Host.SystemWeb (OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline), which adds Microsoft.Owin.Host.SystemWeb.dll, as well as Owin.dll and Microsoft.Owin.dll, to the References
-* install package Microsoft.Owin.Security.OAuth (OWIN Middleware that enables an application to support any standard OAuth 2.0 authorization workflow), which adds Microsoft.Owin.Security.OAuth.dll, as well as Microsoft.Owin.Security.dll, to the References
+* install package Microsoft.Owin.Security.OAuth (OWIN Middleware that enables an application to support any standard OAuth 2.0 authorization workflow), which adds Microsoft.Owin.Security.OAuth.dll, as well as Newtonsoft.Json.dll and Microsoft.Owin.Security.dll, to the References
 * create a class Startup.cs
 ```C#
 public class Startup {
