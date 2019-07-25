@@ -43,6 +43,7 @@ public class HomeController : Controller {
     }
 }
 ```
+Notice that I have added the Authorize decorator to the Index page, so if the user has not logged in yet, the application would take the user to the Login page when he tries to access the home page. 
 * and the corresponding view
 ```html
 <h2>Login</h2>
@@ -70,3 +71,5 @@ public class LoginModel {
 ```html
     @User.Identity.Name
 ```
+
+Notice that I hard code the AuthenticationType value. It can be any value, as long as the Startup class and the Login method use the same value. Some sample uses the value DefaultAuthenticationTypes.ApplicationCookie, which is the constant ApplicationCookie, but in order to use it we have to install the package Microsoft.AspNet.Identity.Core.
