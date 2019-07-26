@@ -2,12 +2,12 @@
 
 Cookie can be shared by all ports, see https://stackoverflow.com/questions/1612177/are-http-cookies-port-specific.
 
-Say I setup a cookie at server side in an action method of http://localhost/MyApp as follows:
+Say I setup a cookie at server side in an action method of an ASP.NET MVC application running at http://localhost/MyApp as follows:
 ```C#
 var cookie = new System.Web.HttpCookie("mytest", "123");
 this.Response.Cookies.Add(cookie);
 ```
-(which creates a cookie of Path /, see https://stackoverflow.com/questions/27833462/httpcookie-path-and-mapped-urls), then I can retrieve it at serve side in another application running at http://localhost:56142/
+(which creates a cookie of Path /, see https://stackoverflow.com/questions/27833462/httpcookie-path-and-mapped-urls), then I can retrieve it at server side in another application running at http://localhost:56142/
 ```C#
 var cookie = this.Request.Cookies["mytest"];
 Response.Write(cookie.Value);
