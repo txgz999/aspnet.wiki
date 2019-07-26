@@ -151,6 +151,7 @@ Now let us consider a concrete scenario, we have the following web sites:
 * an ASP.NET WebForm application having login form, running at http://localhost:4000
 * an Angular application, running at http://localhost:4001
 * an ASP.NET WebApi application, running at http://localhost:4002
+
 We make the WebForm and WebApi application to share the same machineKey, and set up cookie authentication there. We login from the WebForm application, then navigate to the Angular page, then set http request to the WebApi from there. Would the WebApi application be able to get the authentication information?
  
 ### Resources
