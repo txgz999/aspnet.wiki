@@ -209,8 +209,7 @@ export class AppComponent implements OnInit {
 ```
 * modify app.component.html to display the value obtained from the http call
 ```html
-<div *ngIf="values
-$ | async as v"> {{ v }} </div>
+<div *ngIf="value$ | async as v"> {{ v }} </div>
 ```
 
 ### Resources
