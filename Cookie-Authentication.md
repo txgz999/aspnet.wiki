@@ -188,6 +188,7 @@ import { HttpClientModule } from '@angular/common/http';
 ```
 * modify app.component.ts to make the http call
 ```javascript
+import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 @Component({
