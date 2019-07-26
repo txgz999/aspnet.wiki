@@ -196,7 +196,10 @@ export class AppComponent implements OnInit {
   constructor(private http: HttpClient) { }
 
   ngOnInit(): void {
-       this.values$ = this.http.get<string[]>('http://localhost:63213/api/values', { withCredentials: true });
+      this.values$ = this.http.get<string[]>(
+          'http://localhost:63213/api/values', 
+          { withCredentials: true }
+      );
   }
 ```
 * modify app.component.html to display the value obtained from the http call
