@@ -196,12 +196,12 @@ import { HttpClient } from '@angular/common/http';
   styleUrls: ['./app.component.css']
 })
 export class AppComponent implements OnInit {
-  values$: any;
+  value$: any;
   
   constructor(private http: HttpClient) { }
 
   ngOnInit(): void {
-      this.values$ = this.http.get<string[]>(
+      this.value$ = this.http.get<string[]>(
           'http://localhost:4400/api/values', 
           { withCredentials: true }
       );
@@ -209,7 +209,8 @@ export class AppComponent implements OnInit {
 ```
 * modify app.component.html to display the value obtained from the http call
 ```html
-<div *ngIf="values$ | async as v"> {{ v }} </div>
+<div *ngIf="values
+$ | async as v"> {{ v }} </div>
 ```
 
 ### Resources
