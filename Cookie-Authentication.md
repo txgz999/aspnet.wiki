@@ -139,8 +139,14 @@ public class ValuesController : ApiController {
         return new string[] { "value1", "value2" };
     }
 ```
-Then I can access the api via http://localhost:4202/api/values, where we assume the WebApi application running at http://localhost:4202.
+Then I can access the api via http://localhost:4002/api/values, where we assume the WebApi application running at http://localhost:4002.
 
+Now let us consider a concrete scenario, we have the following web sites:
+* an ASP.NET WebForm application having login form, running at http://localhost:4000
+* an Angular application, running at http://localhost:4001
+* an ASP.NET WebApi application, running at http://localhost:4002
+We make the WebForm and WebApi application to share the same machineKey, and set up cookie authentication there. We login from the WebForm application, then navigate to the Angular page, then set http request to the WebApi from there. Would the WebApi application be able to get the authentication information?
+ 
 ### Resources
 * Brock Allen, [A primer on OWIN cookie authentication middleware for the ASP.NET developer](https://brockallen.com/2013/10/24/a-primer-on-owin-cookie-authentication-middleware-for-the-asp-net-developer/)
 * Nandip Makwana, [ASP.NET: Sharing OWIN Authentication Cookie across IIS Applications](https://www.dotnetexpertguide.com/2016/11/sharing-owin-authentication-cookie-across-iis-applications.html)
