@@ -1,6 +1,46 @@
-Cookie authentication is similar to forms authentication, but it can be used by OWIN applications. 
+### Cookie Sharing
 
-### Login Form
+Cookie can be shared by all ports, see https://stackoverflow.com/questions/1612177/are-http-cookies-port-specific.
+
+Say I setup a cookie at server side in an action method of http://localhost/MyApp as follows:
+```C#
+var cookie = new System.Web.HttpCookie("mytest", "123");
+this.Response.Cookies.Add(cookie);
+```
+(which creates a cookie of Path /, see https://stackoverflow.com/questions/27833462/httpcookie-path-and-mapped-urls), then I can retrieve it at serve side in another application running at http://localhost:56142/
+```C#
+var cookie = this.Request.Cookies["mytest"];
+Response.Write(cookie.Value);
+```
+
+Cookie is an effective way for different applications to share information. On the other hand, we need to be considerable when using cookies that suppose to be used by the current application only, since without extra care, it is possible that different web applications hosted on the same domain may override cookies.
+
+To make a cookie only available to the current application, we can add a Path value when creating it:
+```C#
+cookie.Path = "~/";
+```
+
+It is not possible to set port number for System.Web.HttpCookie, see https://stackoverflow.com/questions/7349946/asp-net-httpcookie-specify-port.
+
+Notice sharing cookie is one thing, being able to share encrypted cookie content has more requirement. For example, in order to share the form authentication, both site needs to have some common setting in web.config:
+* same system.web/authentication/forms value
+* same machineKey value
+* have all of the following 3 entries in appSettings
+```xms
+<add key="aspnet:UseLegacyFormsAuthenticationTicketCompatibility" value="true"/>
+<add key="aspnet:UseLegacyEncryption" value="true"/>
+<add key="aspnet:UseLegacyMachineKeyEncryption" value="true"/>
+```
+* have similar entry in system.web section (the targetFramework number might not need to be the same, for example 4.5 and 4.6.1 works fine together, but 4.5 and 4.0, and 4.5 and missing are not fine)
+```xnl
+<httpRuntime targetFramework="4.6.1" />
+```
+
+I have all those values in the web.config file in C:\inetpub\wwwroot, which is the IIS root folder on my local machine, thus I have no need to set these values in each application. But that works fine only if I run the application in IIS. If I run the application from VS through IIS Express, these settings are not inherited by the application.
+
+### Cookie Authentication and Login Form
+
+Cookie authentication is similar to forms authentication, but it can be used by OWIN applications. 
 
 As an example, in the following we create a web application that allows user to login. Once login successfully set authentication cookie: create an ASP.NET web application with MVC template, then
 * install package Microsoft.Owin.Host.SystemWeb
@@ -212,6 +252,8 @@ export class AppComponent implements OnInit {
 ```html
 <div *ngIf="value$ | async as v"> {{ v }} </div>
 ```
+
+We can achieve the same goal using forms authentication ticket instead. Then we do not need to install many package or add Startup.cs et al. All we need to do is to make sure the WebForm site and WebApi sites show the common stuff in their web.config to make the sharing of the forms authentication ticket.
 
 ### Resources
 * Brock Allen, [A primer on OWIN cookie authentication middleware for the ASP.NET developer](https://brockallen.com/2013/10/24/a-primer-on-owin-cookie-authentication-middleware-for-the-asp-net-developer/)
