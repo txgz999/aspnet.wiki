@@ -152,7 +152,7 @@ config.Formatters.JsonFormatter.SupportedMediaTypes
 Now let us consider a concrete scenario, we have the following web sites:
 * an ASP.NET WebForm application having login form, running at http://localhost:4000 (setup in the way described above)
 * an Angular application, running at http://localhost:4200
-* an ASP.NET WebApi application, running at http://localhost:4400 (setup in the way described above)
+* an ASP.NET WebApi application, running at http://localhost:4400 (setup in the way described above, including the change to make api to return json objects)
 
 The goal is to login from the WebForm application, then navigate to the Angular page, then send http request to the WebApi to get data from there. Would the WebApi application be able to get the authentication information?
 
