@@ -143,4 +143,4 @@ Then I can access the api via http://localhost:4202/api/values, where we assume 
 
 ### Resources
 * Brock Allen, [A primer on OWIN cookie authentication middleware for the ASP.NET developer](https://brockallen.com/2013/10/24/a-primer-on-owin-cookie-authentication-middleware-for-the-asp-net-developer/)
-* https://www.dotnetexpertguide.com/2016/11/sharing-owin-authentication-cookie-across-iis-applications.html
+* Nandip Makwana, [ASP.NET: Sharing OWIN Authentication Cookie across IIS Applications](https://www.dotnetexpertguide.com/2016/11/sharing-owin-authentication-cookie-across-iis-applications.html)
