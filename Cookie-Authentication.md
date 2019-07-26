@@ -139,7 +139,13 @@ public class ValuesController : ApiController {
         return new string[] { "value1", "value2" };
     }
 ```
-Then I can access the api via http://localhost:4002/api/values, where we assume the WebApi application running at http://localhost:4002.
+Then I can access the api via http://localhost:4002/api/values, where we assume the WebApi application running at http://localhost:4002. 
+
+Optionally if we can to return json object instead of xml, we can add the following code in the Register method of the WebApiConfig class:
+```C#
+config.Formatters.JsonFormatter.SupportedMediaTypes
+      .Add(new MediaTypeHeaderValue("text/html"));
+```
 
 Now let us consider a concrete scenario, we have the following web sites:
 * an ASP.NET WebForm application having login form, running at http://localhost:4000
