@@ -147,13 +147,63 @@ config.Formatters.JsonFormatter.SupportedMediaTypes
       .Add(new MediaTypeHeaderValue("text/html"));
 ```
 
-Now let us consider a concrete scenario, we have the following web sites:
-* an ASP.NET WebForm application having login form, running at http://localhost:4000
-* an Angular application, running at http://localhost:4001
-* an ASP.NET WebApi application, running at http://localhost:4002
+### Angular Client
 
-We make the WebForm and WebApi application to share the same machineKey, and set up cookie authentication there. We login from the WebForm application, then navigate to the Angular page, then set http request to the WebApi from there. Would the WebApi application be able to get the authentication information?
- 
+Now let us consider a concrete scenario, we have the following web sites:
+* an ASP.NET WebForm application having login form, running at http://localhost:4000 (setup in the way described above)
+* an Angular application, running at http://localhost:4200
+* an ASP.NET WebApi application, running at http://localhost:4400 (setup in the way described above)
+
+The goal is to login from the WebForm application, then navigate to the Angular page, then send http request to the WebApi to get data from there. Would the WebApi application be able to get the authentication information?
+
+In order to achieve that, we first need to make the WebForm and WebApi application to share the same machineKey. Secondly we need to add CORS support in the system.webServer section of the web.config of the WebApi application:
+```xml
+<httpProtocol>
+  <customHeaders>
+    <add name="Access-Control-Allow-Origin" value="http://localhost:4200" />
+    <add name="Access-Control-Allow-Methods" value="*" />
+    <add name="Access-Control-Allow-Headers" value="*" />
+    <add name="Access-Control-Allow-Credentials" value="true" />
+  </customHeaders>
+</httpProtocol>
+```
+Then we have to add the http call in the Angular application:
+* modify app.module.ts to import http library
+```javascript
+import { HttpClientModule } from '@angular/common/http';
+
+@NgModule({
+  declarations: [
+    AppComponent
+  ],
+  imports: [
+    BrowserModule,
+    HttpClientModule
+  ],
+```
+* modify app.component.ts to make the http call
+```javascript
+import { HttpClient } from '@angular/common/http';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.css']
+})
+export class AppComponent implements OnInit {
+  values$: any;
+  
+  constructor(private http: HttpClient) { }
+
+  ngOnInit(): void {
+       this.values$ = this.http.get<string[]>('http://localhost:63213/api/values', { withCredentials: true });
+  }
+```
+* modify app.component.html to display the value obtained from the http call
+```html
+<div *ngIf="values$ | async as v"> {{ v }} </div>
+```
+
 ### Resources
 * Brock Allen, [A primer on OWIN cookie authentication middleware for the ASP.NET developer](https://brockallen.com/2013/10/24/a-primer-on-owin-cookie-authentication-middleware-for-the-asp-net-developer/)
 * Nandip Makwana, [ASP.NET: Sharing OWIN Authentication Cookie across IIS Applications](https://www.dotnetexpertguide.com/2016/11/sharing-owin-authentication-cookie-across-iis-applications.html)
