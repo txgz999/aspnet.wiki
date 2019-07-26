@@ -113,6 +113,34 @@ protected void Page_Load(object sender, EventArgs e) {
 }
 ```
 
+I also tested a ASP.NET WebApi application, with the following setup:
+* install package Microsoft.Owin.Host.SystemWeb
+* install package Microsoft.Owin.Security.Cookies
+* create Startup.cs
+```C#
+public class Startup {
+    public void Configuration(IAppBuilder app) {
+        ConfigureOAuth(app);
+    }
+    public void ConfigureOAuth(IAppBuilder app) {
+        app.UseCookieAuthentication(new CookieAuthenticationOptions {
+            AuthenticationType = "AppCookie",
+        });
+    }
+}
+```
+* add the same machineKey to the system.web section of the web.config file
+* add Authorize to the api action:
+```C#
+public class ValuesController : ApiController {
+    // GET api/values
+    [Authorize]
+    public IEnumerable<string> Get() {
+        return new string[] { "value1", "value2" };
+    }
+```
+Then I can access the api via http://localhost:4202/api/values, where we assume the WebApi application running at http://localhost:4202.
+
 ### Resources
 * Brock Allen, [A primer on OWIN cookie authentication middleware for the ASP.NET developer](https://brockallen.com/2013/10/24/a-primer-on-owin-cookie-authentication-middleware-for-the-asp-net-developer/)
 * https://www.dotnetexpertguide.com/2016/11/sharing-owin-authentication-cookie-across-iis-applications.html
