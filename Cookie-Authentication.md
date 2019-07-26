@@ -197,7 +197,7 @@ export class AppComponent implements OnInit {
 
   ngOnInit(): void {
       this.values$ = this.http.get<string[]>(
-          'http://localhost:63213/api/values', 
+          'http://localhost:4400/api/values', 
           { withCredentials: true }
       );
   }
