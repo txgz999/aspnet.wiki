@@ -76,6 +76,39 @@ Notice that I hard code the AuthenticationType value. It can be any value, as lo
 
 Cookie authentication is not related to OAuth, thus the package Microsoft.Owin.Security.OAuth is not needed. In a sense, Microsoft.Owin.Security.Cookies plays a similar role.
 
+### Share Cookie Authentication
+Cookie can possibly be shared by all applications running on the same domain (e.g. http://www.xyz.com/test1, http://www.xyz.com/test2, http://www.xyz.com:3000). But in order for each application to share the authentication cookie, all we need is to make them to use the same machine key, see https://www.dotnetexpertguide.com/2016/11/sharing-owin-authentication-cookie-across-iis-applications.html.
+
+Say, the example above runs at http://localhost:4000, then I can create a second ASP.NET web application using the WebForm template and running at http://localhost:4001 and is setup as follows:
+* install package Microsoft.Owin.Host.SystemWeb
+* install package Microsoft.Owin.Security.Cookies
+* create Startup.cs
+```C#
+public class Startup {
+    public void Configuration(IAppBuilder app) {
+        ConfigureOAuth(app);
+    }
+    public void ConfigureOAuth(IAppBuilder app) {
+        app.UseCookieAuthentication(new CookieAuthenticationOptions {
+            AuthenticationType = "AppCookie",
+        });
+    }
+}
+```
+* add the following to Default.aspx:
+```html
+<%=User.Identity.Name %>
+```
+Then once I login from the first application, then navigate to the second application, my user name appears on the page. 
+* To get the claims, we can have code like the following in The Default.aspx.cs:
+```C#
+protected void Page_Load(object sender, EventArgs e) {
+     var ctx = Request.GetOwinContext();
+     var user = ctx.Authentication.User;
+     var claims = user.Claims;
+}
+```
+
 ### Resources
 * Brock Allen, [A primer on OWIN cookie authentication middleware for the ASP.NET developer](https://brockallen.com/2013/10/24/a-primer-on-owin-cookie-authentication-middleware-for-the-asp-net-developer/)
 * https://www.dotnetexpertguide.com/2016/11/sharing-owin-authentication-cookie-across-iis-applications.html
