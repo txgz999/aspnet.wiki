@@ -1,4 +1,8 @@
-Cookie authentication is similar to forms authentication, but it can be used by OWIN applications. As an example, we create an ASP.NET web application with MVC template, then
+Cookie authentication is similar to forms authentication, but it can be used by OWIN applications. 
+
+### Login Form
+
+As an example, in the following we create a web application that allows user to login. Once login successfully set authentication cookie: create an ASP.NET web application with MVC template, then
 * install package Microsoft.Owin.Host.SystemWeb
 * install package Microsoft.Owin.Security.Cookies
 * create Startup.cs
