@@ -99,6 +99,10 @@ public class Startup {
 ```html
 <%=User.Identity.Name %>
 ```
+* add a common machineKey to the system.web section of the web.config file in both applications, e.g.
+```xml
+<machineKey decryptionKey="85F7ABF05FD7713140FB4A6E1A402F68FDCC0330CED20080" validationKey="BA4C9F70AB3AC0A6CB2AF7753982378244269374CDE3C5A7BA07F78583CF882551D5144C4425D10C05AA96701AA1A0680E318DD99C4D14AAB4A780E0783E60D0" />  
+```
 Then once I login from the first application, then navigate to the second application, my user name appears on the page. 
 * To get the claims, we can have code like the following in The Default.aspx.cs:
 ```C#
