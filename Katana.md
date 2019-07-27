@@ -10,6 +10,8 @@ Katana consists of a list of Nuget packages. Most of their names have prefix Mic
 * Microsoft.Owin.Security.OAuth - Middleware that enables an application to support any standard OAuth 2.0 authentication workflow.
 * Microsoft.Owin.Host.SystemWeb - OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline.
 
+When we want to use OWIN in ASP.NET applications, Microsoft.Owin.Host.SystemWeb is a must to install. Then we all add a Startup class, which is the place we add OWIN middle wares to run in the application. Other packages are installed and often introduced there to meet our needs.
+
 Project Katana: Whereas both the OWIN specification and Owin.dll are community owned and community run open source efforts, the Katana project represents the set of OWIN components that, while still open source, are built and released by Microsoft. These components include both infrastructure components, such as hosts and servers, as well as functional components, such as authentication components and bindings to frameworks such as SignalR and ASP.NET Web API.
 
 ### Steps to use Katana
