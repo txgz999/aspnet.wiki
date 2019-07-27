@@ -1,5 +1,14 @@
 ### OWIN and Katana
-OWIN (The Open Web Interface for .NET)
+OWIN：The Open Web Interface for .NET
+Katana: a flexible set of components for building and hosting OWIN-based web applications on .NET Framework
+
+https://github.com/aspnet/AspNetKatana/
+https://github.com/aspnet/AspNetKatana/wiki/Packages
+
+Katana consists of a list of Nuget packages. Most of their names have prefix Microsoft.Owin. They are the Microsoft’s implementation of OWIN. Some of the packages I have used are
+* Microsoft.Owin.Security.Cookies - Middleware that enables an application to use cookie based authentication, similar to ASP.NET's forms authentication.
+* Microsoft.Owin.Security.OAuth - Middleware that enables an application to support any standard OAuth 2.0 authentication workflow.
+* Microsoft.Owin.Host.SystemWeb - OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline.
 
 Project Katana: Whereas both the OWIN specification and Owin.dll are community owned and community run open source efforts, the Katana project represents the set of OWIN components that, while still open source, are built and released by Microsoft. These components include both infrastructure components, such as hosts and servers, as well as functional components, such as authentication components and bindings to frameworks such as SignalR and ASP.NET Web API.
 
