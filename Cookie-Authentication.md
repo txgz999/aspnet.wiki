@@ -253,8 +253,6 @@ export class AppComponent implements OnInit {
 <div *ngIf="value$ | async as v"> {{ v }} </div>
 ```
 
-We can achieve the same goal using forms authentication ticket instead. Then we do not need to install many package or add Startup.cs et al. All we need to do is to make sure the WebForm site and WebApi sites show the common stuff in their web.config to make the sharing of the forms authentication ticket.
-
 ### Resources
 * Brock Allen, [A primer on OWIN cookie authentication middleware for the ASP.NET developer](https://brockallen.com/2013/10/24/a-primer-on-owin-cookie-authentication-middleware-for-the-asp-net-developer/)
 * Nandip Makwana, [ASP.NET: Sharing OWIN Authentication Cookie across IIS Applications](https://www.dotnetexpertguide.com/2016/11/sharing-owin-authentication-cookie-across-iis-applications.html)
