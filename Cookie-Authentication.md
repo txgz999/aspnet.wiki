@@ -13,7 +13,7 @@ var cookie = this.Request.Cookies["mytest"];
 Response.Write(cookie.Value);
 ```
 
-Cookie is an effective way for different applications to share information. On the other hand, we need to be considerable when using cookies that suppose to be used by the current application only, since without extra care, it is possible that different web applications hosted on the same domain may override cookies.
+Cookie is an effective way for different applications running at the same domain to share information. On the other hand, we need to be considerable when using cookies that suppose to be used by the current application only, since without extra care, it is possible that different web applications hosted on the same domain may override cookies.
 
 To make a cookie only available to the current application, we can add a Path value when creating it:
 ```C#
@@ -22,7 +22,7 @@ cookie.Path = "~/";
 
 It is not possible to set port number for System.Web.HttpCookie, see https://stackoverflow.com/questions/7349946/asp-net-httpcookie-specify-port.
 
-Notice sharing cookie is one thing, being able to share encrypted cookie content has more requirement. For example, in order to share the form authentication, both site needs to have some common setting in web.config:
+Notice sharing cookie is one thing, being able to share encrypted cookie content is another thing that has more requirements. For example, in order to share the form authentication, both sites need to have some common setting in web.config:
 * same system.web/authentication/forms value
 * same machineKey value
 * have all of the following 3 entries in appSettings
@@ -32,7 +32,7 @@ Notice sharing cookie is one thing, being able to share encrypted cookie content
 <add key="aspnet:UseLegacyMachineKeyEncryption" value="true"/>
 ```
 * have similar entry in system.web section (the targetFramework number might not need to be the same, for example 4.5 and 4.6.1 works fine together, but 4.5 and 4.0, and 4.5 and missing are not fine)
-```xnl
+```xml
 <httpRuntime targetFramework="4.6.1" />
 ```
 
