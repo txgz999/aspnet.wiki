@@ -6,7 +6,7 @@ https://github.com/aspnet/AspNetKatana/
 
 https://github.com/aspnet/AspNetKatana/wiki/Packages
 
-Katana consists of a list of Nuget packages. Most of their names have prefix Microsoft.Owin. They are the Microsoft’s implementation of OWIN. Some of the packages I have used are
+Katana is the Microsoft’s implementation of OWIN. It consists of a list of Nuget packages. Most of their names have prefix Microsoft.Owin. Some of the packages I have used are
 * Microsoft.Owin.Security.Cookies - Middleware that enables an application to use cookie based authentication, similar to ASP.NET's forms authentication.
 * Microsoft.Owin.Security.OAuth - Middleware that enables an application to support any standard OAuth 2.0 authentication workflow.
 * Microsoft.Owin.Host.SystemWeb - OWIN server that enables OWIN-based applications to run on IIS using the ASP.NET request pipeline.
