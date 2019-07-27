@@ -171,6 +171,22 @@ The things I like of this approach are
 The thing I am not happy with are
 * we need to add that driver script reference to every web page in every application. Is it possible to inject that script reference globally? I thought of doing that using response filter in a module, but it may hurts performance of those individual applications, which is the last thing I want to do
 
+### Share Authentication Among ASP.NET Applications
+
+How can multiple ASP.NET applications share the same forms authentication? The web.config file of these applications need to have some common elements:
+* same system.web/authentication/forms value
+* same machineKey value
+* have all of the following 3 entries in appSettings
+```xms
+<add key="aspnet:UseLegacyFormsAuthenticationTicketCompatibility" value="true"/>
+<add key="aspnet:UseLegacyEncryption" value="true"/>
+<add key="aspnet:UseLegacyMachineKeyEncryption" value="true"/>
+```
+* have similar entry in system.web section (the targetFramework number might not need to be the same, for example 4.5 and 4.6.1 works fine together, but 4.5 and 4.0, and 4.5 and missing are not fine)
+```xml
+<httpRuntime targetFramework="4.6.1" />
+```
+
 ### FAQ
 
 * Question: In general a http module needs to be registered in order to be used in a web application, but then how come I do not find FormsAuthenticationModule mentioned anywhere in the web.config file of my application?
@@ -219,21 +235,6 @@ public static FormsAuthenticationTicket RenewTicketIfOld(FormsAuthenticationTick
         tOld.CookiePath /* cookiePath */);
     return ticket;
 }
-```
-
-* Question: How can multiple ASP.NET applications share the same forms authentication?
-* Answer: The web.config file of these applications need to have some common elements:
-  * same system.web/authentication/forms value
-  * same machineKey value
-  * have all of the following 3 entries in appSettings
-```xms
-<add key="aspnet:UseLegacyFormsAuthenticationTicketCompatibility" value="true"/>
-<add key="aspnet:UseLegacyEncryption" value="true"/>
-<add key="aspnet:UseLegacyMachineKeyEncryption" value="true"/>
-```
-  * have similar entry in system.web section (the targetFramework number might not need to be the same, for example 4.5 and 4.6.1 works fine together, but 4.5 and 4.0, and 4.5 and missing are not fine)
-```xml
-<httpRuntime targetFramework="4.6.1" />
 ```
 
 * Question: Say we have multiple applications share the same forms authentication ticket, the new expiration time when a ticket get renewed is based on the timeout setting of the application that initially creates the ticket, or the timeout setting of the application that renews this ticket? 
