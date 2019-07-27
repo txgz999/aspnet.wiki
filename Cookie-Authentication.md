@@ -1,6 +1,6 @@
 ### Cookie Sharing
 
-Cookie can be shared by all ports, see https://stackoverflow.com/questions/1612177/are-http-cookies-port-specific.
+Cookie can be shared by all ports if we do not set its port attribute, see https://stackoverflow.com/questions/1612177/are-http-cookies-port-specific.
 
 Say I setup a cookie at server side in an action method of an ASP.NET MVC application running at http://localhost/MyApp as follows:
 ```C#
@@ -13,14 +13,12 @@ var cookie = this.Request.Cookies["mytest"];
 Response.Write(cookie.Value);
 ```
 
-Cookie is an effective way for different applications running at the same domain to share information. On the other hand, we need to be considerable when using cookies that suppose to be used by the current application only, since without extra care, it is possible that different web applications hosted on the same domain may override cookies.
-
-To make a cookie only available to the current application, we can add a Path value when creating it:
+Cookie is an effective way for different applications running at the same domain to share information. On the other hand, we need to be considerable when using cookies that suppose to be used by the current application only, since without extra care, it is possible that different web applications hosted on the same domain may override cookies. To make a cookie only available to the current application, we can add a Path value when creating it:
 ```C#
 cookie.Path = "~/";
 ```
 
-It is not possible to set port number for System.Web.HttpCookie, see https://stackoverflow.com/questions/7349946/asp-net-httpcookie-specify-port.
+It is not possible to set port number in ASP.NET for System.Web.HttpCookie, see https://stackoverflow.com/questions/7349946/asp-net-httpcookie-specify-port.
 
 Notice sharing cookie is one thing, being able to share encrypted cookie content is another thing that has more requirements. For example, in order to share the form authentication, both sites need to have some common setting in web.config:
 * same system.web/authentication/forms value
@@ -40,7 +38,7 @@ I have all those values in the web.config file in C:\inetpub\wwwroot, which is t
 
 ### Cookie Authentication and Login Form
 
-Cookie authentication is similar to forms authentication, but it can be used by OWIN applications. 
+Cookie authentication is similar to forms authentication, but it is provided by an OWIN middleware and thus is used by OWIN applications. 
 
 As an example, in the following we create a web application that allows user to login. Once login successfully set authentication cookie: create an ASP.NET web application with MVC template, then
 * install package Microsoft.Owin.Host.SystemWeb
