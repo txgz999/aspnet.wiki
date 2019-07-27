@@ -221,6 +221,21 @@ public static FormsAuthenticationTicket RenewTicketIfOld(FormsAuthenticationTick
 }
 ```
 
+* Question: How can multiple ASP.NET applications share the same forms authentication?
+* Answer: The web.config file of these applications need to have some common elements:
+  * same system.web/authentication/forms value
+  * same machineKey value
+  * have all of the following 3 entries in appSettings
+```xms
+<add key="aspnet:UseLegacyFormsAuthenticationTicketCompatibility" value="true"/>
+<add key="aspnet:UseLegacyEncryption" value="true"/>
+<add key="aspnet:UseLegacyMachineKeyEncryption" value="true"/>
+```
+  * have similar entry in system.web section (the targetFramework number might not need to be the same, for example 4.5 and 4.6.1 works fine together, but 4.5 and 4.0, and 4.5 and missing are not fine)
+```xml
+<httpRuntime targetFramework="4.6.1" />
+```
+
 * Question: Say we have multiple applications share the same forms authentication ticket, the new expiration time when a ticket get renewed is based on the timeout setting of the application that initially creates the ticket, or the timeout setting of the application that renews this ticket? 
 * Answer: The code of the RenewTicketIfOld method shows that it is based on the timeout setting of the application that initially creates the ticket.
 
