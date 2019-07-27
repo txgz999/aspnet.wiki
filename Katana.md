@@ -15,6 +15,8 @@ When we want to use OWIN in ASP.NET applications, Microsoft.Owin.Host.SystemWeb 
 
 Project Katana: Whereas both the OWIN specification and Owin.dll are community owned and community run open source efforts, the Katana project represents the set of OWIN components that, while still open source, are built and released by Microsoft. These components include both infrastructure components, such as hosts and servers, as well as functional components, such as authentication components and bindings to frameworks such as SignalR and ASP.NET Web API.
 
+Some history can be found in https://forums.asp.net/t/2112718.aspx?Owin+Katana+with+MVC.
+
 ### Steps to use Katana
 * In VS2017, create a new ASP.NET Web Application (.NET Framework) project with .NET Framework 4.6.1, choose the Empty project template.
 * Install Nuget package Microsoft.Owin.Host.SystemWeb
