@@ -187,10 +187,89 @@ How can multiple ASP.NET applications share the same forms authentication? The w
 <httpRuntime targetFramework="4.6.1" />
 ```
 
+Now let us add one more dimention to the consideration: an SPA. Let us consider a concrete scenario, say we have the following web sites:
+* an ASP.NET WebForm application having login form, running at http://localhost:4000 (setup in the way described above)
+* an Angular application, running at http://localhost:4200
+* an ASP.NET WebApi application, running at http://localhost:4400 (setup in the way described above, including the change to make api to return json objects)
+
+Our goal is to login from the WebForm application, then navigate to the Angular page, then send http request to the WebApi to get data from there. Would the WebApi application be able to get the authentication information?
+
+In order to achieve that, we first need to make the WebForm and WebApi application to share forms authentication (see the requirement above). 
+
+Then we make a endpoint to be a secured one: add Authorize to the api action:
+```C#
+public class ValuesController : ApiController {
+    // GET api/values
+    [Authorize]
+    public IEnumerable<string> Get() {
+        return new string[] { "value1", "value2" };
+    }
+```
+Then I can access the api via http://localhost:4002/api/values, where we assume the WebApi application running at http://localhost:4002. 
+
+Optionally we want the api to return json object instead of xml, we can add the following code in the Register method of the WebApiConfig class:
+```C#
+config.Formatters.JsonFormatter.SupportedMediaTypes
+      .Add(new MediaTypeHeaderValue("text/html"));
+```
+
+Secondly we need to add CORS support in the system.webServer section of the web.config of the WebApi application:
+```xml
+<httpProtocol>
+  <customHeaders>
+    <add name="Access-Control-Allow-Origin" value="http://localhost:4200" />
+    <add name="Access-Control-Allow-Methods" value="*" />
+    <add name="Access-Control-Allow-Headers" value="*" />
+    <add name="Access-Control-Allow-Credentials" value="true" />
+  </customHeaders>
+</httpProtocol>
+```
+
+Then we have to add the http call in the Angular application:
+* modify app.module.ts to import http library
+```javascript
+import { HttpClientModule } from '@angular/common/http';
+
+@NgModule({
+  declarations: [
+    AppComponent
+  ],
+  imports: [
+    BrowserModule,
+    HttpClientModule
+  ],
+```
+* modify app.component.ts to make the http call
+```javascript
+import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.css']
+})
+export class AppComponent implements OnInit {
+  value$: any;
+  
+  constructor(private http: HttpClient) { }
+
+  ngOnInit(): void {
+      this.value$ = this.http.get<string[]>(
+          'http://localhost:4400/api/values', 
+          { withCredentials: true }
+      );
+  }
+```
+* modify app.component.html to display the value obtained from the http call
+```html
+<div *ngIf="value$ | async as v"> {{ v }} </div>
+```
+
 ### FAQ
 
 * Question: In general a http module needs to be registered in order to be used in a web application, but then how come I do not find FormsAuthenticationModule mentioned anywhere in the web.config file of my application?
-* Answer: It is registered in a machine-level web.config (C:\Windows\Microsoft.NET\Framework\v4.0.30319\Config\web.config) and thus available to every web application running in the classic pipeline mode, for more details, see [https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered](https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered).
+* Answer: It is registered in a machine-level web.config (C:\Windows\Microsoft.NET\Framework\v4.0.30319\Config\web.config) and thus available to every web application running in the classic pipeline mode, for more details, see https://stackoverflow.com/questions/20163911/where-is-formsauthenticationmodule-registered.
 ```xml
 <system.web>
     <httpModules>
