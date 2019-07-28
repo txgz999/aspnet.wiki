@@ -58,7 +58,7 @@ public static void Startup1(IAppBuilder appBuilder) { ...
 `OwinSelfHost` provides a OWIN-compatible web server. We can add our own OWIN-compatible application components (middlewares):
 ```C#
 private static void Startup(IAppBuilder app) {
-  app.Use(new Func<esc><</esc>AppFunc, AppFunc>(StartPageMiddleware));
+  app.Use(new Func<AppFunc, AppFunc>(StartPageMiddleware));
 }
 ```
 ```C#
