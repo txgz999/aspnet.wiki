@@ -154,6 +154,10 @@ public class Startup {
     }
 }
 ```
+where the class WebApiConfig is defined in App_Start/WebApiConfig.cs, created during the project creation.
+```C#
+
+```
 * as demo, create a secure api resource endpoint: TestController.cs
 ```C#
 [RoutePrefix("api/Test")]
