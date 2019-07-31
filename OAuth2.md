@@ -139,8 +139,8 @@ Develop a Resource Server Site in VS 2015/2017:
 * create an ASP.NET Web Application project with the Empty template and with nothing selected for "Add folders and core references for"
 * install package Microsoft.Owin.Host.SystemWeb
 * install package Microsoft.Owin.Security.OAuth
-* install package Microsoft.AspNet.WebApi.Owin (OWIN Middleware that allows you to host ASP.NET Web API within an OWIN server and provides access to additional OWIN features), which contains System.Web.Http.Owin.dll
-* install package Microsoft.AspNet.WebApi
+* install package Microsoft.AspNet.WebApi.Owin (OWIN Middleware that allows you to host ASP.NET Web API within an OWIN server and provides access to additional OWIN features), which adds System.Web.Http.Owin.dll to the References
+* install package Microsoft.AspNet.WebApi, which adds System.Net.http.dll, System.Net.Http.Formatting.dll, System.Web.Http.dll, and System.Web.Http.WebHost.dll to the References
 * create a configuration file App_Start/WebApiConfig.cs
 ```C#
 public static class WebApiConfig {
