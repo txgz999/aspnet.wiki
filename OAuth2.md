@@ -288,6 +288,7 @@ Now the call to get token and get api data both work fine. There is no need to i
 * Taiseer Joudeh, 
   * [Token Based Authentication using ASP.NET Web API 2, Owin, and Identity](http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/)
   * [Decouple OWIN Authorization Server from Resource Server](http://bitoftech.net/2014/09/24/decouple-owin-authorization-server-resource-server-oauth-2-0-web-api/)
+  * [Enable OAuth Refresh Tokens in AngularJS App using ASP .NET Web API 2, and Owin](https://bitoftech.net/2014/07/16/enable-oauth-refresh-tokens-angularjs-app-using-asp-net-web-api-2-owin/)
 * Asif Khan, [12 Steps to Token Authentication using OWIN](https://khanasif1.wordpress.com/2015/08/25/12-steps-to-token-authentication-using-owin/)
 * [Secure a Web API with Individual Accounts and Local Login in ASP.NET Web API 2.2](https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/individual-accounts-in-web-api)
 * [OWIN OAuth 2.0 Authorization Server](https://docs.microsoft.com/en-us/aspnet/aspnet/overview/owin-and-katana/owin-oauth-20-authorization-server)
