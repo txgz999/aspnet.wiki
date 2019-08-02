@@ -42,10 +42,10 @@ public class Startup {
         ConfigureOAuth(app);
     }
     public void ConfigureOAuth(IAppBuilder app) {
-        OAuthAuthorizationServerOptions oAuthServerOptions = new OAuthAuthorizationServerOptions() {
-            AllowInsecureHttp=true,
+        var oAuthServerOptions = new OAuthAuthorizationServerOptions() {
+            AllowInsecureHttp = true,
             TokenEndpointPath = new PathString("/token"),
-            AccessTokenExpireTimeSpan=TimeSpan.FromDays(1),
+            AccessTokenExpireTimeSpan = TimeSpan.FromDays(1),
             Provider = new SimpleAuthorizationServerProvider()
         };
         app.UseOAuthAuthorizationServer(oAuthServerOptions); //Token Generation
@@ -76,7 +76,7 @@ We can also combine these two classes into one class (see https://stackoverflow.
 ```C#
 public class Startup {
     public void ConfigureOAuth(IAppBuilder app) {
-        OAuthAuthorizationServerOptions oAuthServerOptions = new OAuthAuthorizationServerOptions() {
+        var oAuthServerOptions = new OAuthAuthorizationServerOptions() {
             AllowInsecureHttp = true,
             TokenEndpointPath = new PathString("/token"),
             AccessTokenExpireTimeSpan = TimeSpan.FromDays(1),
@@ -94,7 +94,7 @@ public class Startup {
                 }
             }
         };
-        app.UseOAuthAuthorizationServer(oAuthServerOptions); //Token Generation
+        app.UseOAuthAuthorizationServer(oAuthServerOptions); // Token Generation
     }
 }
 ```
