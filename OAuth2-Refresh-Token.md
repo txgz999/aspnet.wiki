@@ -52,8 +52,8 @@ public void ConfigureOAuth(IAppBuilder app) {
 }
 ```
 
-The endpoint specified in TokenEndpointPath (e.g. /token) is for both generating access token and refresh token initially, and for trading refresh token for new access token. The difference is the grant_type value send in the body of the request. For requesting access token and refresh token initially, grant_type value is password. Later when we trade the refresh token for a new access token, grant_type is refresh_token.
+The endpoint specified in TokenEndpointPath (e.g. /token) is for both generating access token and refresh token initially, and for trading refresh token for new access token. The difference is the grant_type value send in the body of the request. For requesting access token and refresh token initially, the grant_type value is password. Later when we trade the refresh token for a new access token, the grant_type value is refresh_token.
 
-Why do we need both access token and refresh token? Access token contains user claims. Those claims was up to date when the access token is generated. We need to update it periodically to avoid the claims to be obsolete. Refresh token only authenticate user, so we can use it to update user data in the access token periodically without required user login again.
+Why do we need both access token and refresh token? Access token contains user claims. Those claims was up to date when the access token is generated. We need to update it periodically to avoid the claims to be obsolete. Refresh token only authenticates user, so we can use it to update user data in the access token periodically without requiring user login again.
 
 
