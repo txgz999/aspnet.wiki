@@ -53,6 +53,6 @@ public void ConfigureOAuth(IAppBuilder app) {
 }
 ```
 
-The endpoint specified in TokenEndpointPath (e.g. /token) is for both generating access token and refresh token initially, and for trading refresh token for new access token. The difference is the grant_type value send in the body of the request. For requesting access token and refresh token initially, grant_type value is password. Later when we trade refresh token for a new access token, grant_type is refresh_token.
+The endpoint specified in TokenEndpointPath (e.g. /token) is for both generating access token and refresh token initially, and for trading refresh token for new access token. The difference is the grant_type value send in the body of the request. For requesting access token and refresh token initially, grant_type value is password. Later when we trade the refresh token for a new access token, grant_type is refresh_token.
 
 
