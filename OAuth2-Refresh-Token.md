@@ -54,7 +54,9 @@ public void ConfigureOAuth(IAppBuilder app) {
 
 The endpoint specified in TokenEndpointPath (e.g. /token) is for both generating access token and refresh token initially, and for trading refresh token for new access token. The difference is the grant_type value send in the body of the request. For requesting access token and refresh token initially, the grant_type value is password. Later when we trade the refresh token for a new access token, the grant_type value is refresh_token.
 
-Why do we need both access token and refresh token? Access token contains user claims. Those claims was up to date only when the access token is generated. We need to update it periodically to avoid the claims to be obsolete. Refresh token only authenticates user, so we can use it to update user data in the access token periodically without requiring user login again.
+Why do we need both access token and refresh token? Access token contains user claims. Those claims were up to date only when the access token is generated. We need to update it periodically to avoid the claims to be obsolete. Refresh token only authenticates user, so we can use it to update user data in the access token periodically without requiring user login again. Refresh token provides a way to update user authorization information periodically.
 
 An access token is valid for only a fixed amount of time, specified in AccessTokenExpireTimeSpan. OAuth spec does not include the time span of the refresh token. So it can be used forever, or controlled by each server application code.
+
+Refresh token grant request can be sent to authorization server no matter the access token has expired or not. Notice that we should not send access token in the bearer header. The reason is access token is for requests to resource server, not for requests to authorization server. Secondary even if we use a server for dual purpose we still should not include the access token, although it is harmless to do that if the access token has not expired, but if the access token is already expired, doing that would cause failure to the request.
 
