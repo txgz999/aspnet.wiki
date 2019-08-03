@@ -315,7 +315,7 @@ public class SimpleRefreshTokenProvider : AuthenticationTokenProvider {
     }
 }
 ```
-* we need to enhancement the first provider for generating new access token when receiving refresh token request:
+* we need to enhance the first provider for generating new access token when receiving refresh token request:
 ```C#
 public override Task GrantRefreshToken(OAuthGrantRefreshTokenContext context) {
     var identity = new ClaimsIdentity(context.Ticket.Identity);
@@ -338,7 +338,7 @@ public void ConfigureOAuth(IAppBuilder app) {
 }
 ```
 
-Once we make these changes, now the initial request for token would return return both tokens
+Once we make these changes, the initial request for token would return return both tokens
 ```
 grant_type=password&username=test&password=test
 ```
@@ -360,7 +360,7 @@ The endpoint specified in TokenEndpointPath (e.g. /token) is for both generating
 
 Why do we need both access token and refresh token? Access token contains user claims. Those claims were up to date only when the access token is generated. We need to update it periodically to avoid the claims to be obsolete. Refresh token only authenticates user, so we can use it to update user data in the access token periodically without requiring user login again. Refresh token provides a way to update user authorization information periodically.
 
-An access token is valid for only a fixed amount of time, specified in AccessTokenExpireTimeSpan. OAuth spec does not include the time span of the refresh token. So it can be used forever, or controlled by each server application code.
+An access token is valid for only a fixed amount of time, specified in AccessTokenExpireTimeSpan. OAuth spec does not define protocol for the refresh token life time. It is up to the authorization server implementation to decide if they refresh toke can be used forever or how to retire it.
 
 Refresh token grant request can be sent to authorization server no matter the access token has expired or not. Notice that we should not include the access token in the bearer header when making this request. The reason is access token is for requests to resource server, not for requests to authorization server. Secondary even if we have a dual purpose server, we still should not include the access token, although it is harmless to do that if the access token has not expired, but if the access token is already expired, doing so would cause failure to the request.
 
