@@ -338,6 +338,24 @@ public void ConfigureOAuth(IAppBuilder app) {
 }
 ```
 
+Once we make these changes, now the initial request for token would return return both tokens
+```
+grant_type=password&username=test&password=test
+```
+```
+{
+    "access_token": "4tkLNNyGSct1Lz564DQ-ijQA5dRR9PAaCbpPaXUu6o09WV9cneCM3Xxw-aUvi3NyWBCFYfp-2Kn2pHzIayd8gg6Vc6PF5IjAtTX0pU-odzZ3Elv16bhllQppkHK4wXZpF3ReK3SHR1vvDa0lpcGnBdSaGoapbniO7ywxP3wZifTQcCHGkg7YAggVmEk0tfGoLOro2Q8W4r-aZYoeTTYcKJSq80Ps7iLjhqZxH8jIUGddhwi8IzphqjQX9sp7aQyy",
+    "token_type": "bearer",
+    "expires_in": 86399,
+    "refresh_token": "db90d23ad50347399cc3df71f7acce37"
+}
+```
+Later when we want to get new tokens, we can send a post request with the following content
+```
+grant_type=refresh_token&refresh_token=db90d23ad50347399cc3df71f7acce37
+```
+and the response is similar to what we got before, with a new access token and a new refresh token.
+
 The endpoint specified in TokenEndpointPath (e.g. /token) is for both generating access token and refresh token initially, and for trading refresh token for new access token. The difference is the grant_type value send in the body of the request. For requesting access token and refresh token initially, the grant_type value is password. Later when we trade the refresh token for a new access token, the grant_type value is refresh_token.
 
 Why do we need both access token and refresh token? Access token contains user claims. Those claims were up to date only when the access token is generated. We need to update it periodically to avoid the claims to be obsolete. Refresh token only authenticates user, so we can use it to update user data in the access token periodically without requiring user login again. Refresh token provides a way to update user authorization information periodically.
