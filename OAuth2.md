@@ -362,7 +362,7 @@ Why do we need both access token and refresh token? Access token contains user c
 
 An access token is valid for only a fixed amount of time, specified in AccessTokenExpireTimeSpan. OAuth spec does not include the time span of the refresh token. So it can be used forever, or controlled by each server application code.
 
-Refresh token grant request can be sent to authorization server no matter the access token has expired or not. Notice that we should not send access token in the bearer header. The reason is access token is for requests to resource server, not for requests to authorization server. Secondary even if we use a server for dual purpose we still should not include the access token, although it is harmless to do that if the access token has not expired, but if the access token is already expired, doing that would cause failure to the request.
+Refresh token grant request can be sent to authorization server no matter the access token has expired or not. Notice that we should not include the access token in the bearer header when making this request. The reason is access token is for requests to resource server, not for requests to authorization server. Secondary even if we have a dual purpose server, we still should not include the access token, although it is harmless to do that if the access token has not expired, but if the access token is already expired, doing so would cause failure to the request.
 
 ### Resources
 
