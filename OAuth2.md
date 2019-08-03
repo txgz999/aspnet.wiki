@@ -283,7 +283,7 @@ Now the call to get token and get api data both work fine. There is no need to i
 * Microsoft.Owin.Cors in http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/, to be used for non-webapi applications
 * Microsoft.AspNet.WebApi.Cors in https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/enabling-cross-origin-requests-in-web-api, to be used for webapi applications
 
-# Refresh Token
+### Refresh Token
 
 As we know in the resource owner password credentials grant flow, user submits username and password to the authorization server via the client, the server returns back an access token. Then user can access resources in the resource server using the access token. Actually when authorization server returns the access token, optionally it can return an additional refresh token. Later on when the access token expires, the client can use the refresh token to request a new access token from the authorization server.
 
