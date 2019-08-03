@@ -56,4 +56,5 @@ The endpoint specified in TokenEndpointPath (e.g. /token) is for both generating
 
 Why do we need both access token and refresh token? Access token contains user claims. Those claims was up to date when the access token is generated. We need to update it periodically to avoid the claims to be obsolete. Refresh token only authenticates user, so we can use it to update user data in the access token periodically without requiring user login again.
 
+An access token is valid for only a fixed amount of time, specified in AccessTokenExpireTimeSpan. OAuth spec does not include the time span of the refresh token. So it can be used forever, or controlled by each server application code.
 
