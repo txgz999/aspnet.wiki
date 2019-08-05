@@ -137,9 +137,72 @@ What makes the access token to be in the JWT format is the set to the property A
 
 ### Resource Server
 
+* install the following packages:  
+  ** Microsoft.Owin.Host.SystemWeb
+  ** Microsoft.Owin.Security.Jwt
+  ** Microsoft.AspNet.WebApi
+  ** Microsoft.AspNet.WebApi.Owin
+* store client id and secret:
+```C#
+public class AppConfiguration {
+    public static string TokenIssuer => "JWTAuthServer";
+
+    public static Audience Audience = new Audience {
+        TokenAudienceId = "099153c2625149bc8ecb3e85e03f0022",
+        TokenAudienceSecret = "IxrAjDoa2FqElO7IhrSrUJELhUckePEPVpaePlS_Xaw",
+    };
+}
+
+public class Audience {
+    public string TokenAudienceId { get; set; }
+    public string TokenAudienceSecret { get; set; }
+}
+```
+* create Startup.cs:
+```C#
+public class Startup {
+    public void Configuration(IAppBuilder app) {
+        ConfigureJWTConsumption(app);
+        HttpConfiguration config = new HttpConfiguration();
+        WebApiConfig.Register(config);
+        app.UseWebApi(config);
+    }
+
+    private void ConfigureJWTConsumption(IAppBuilder app) {
+        var issuer = AppConfiguration.TokenIssuer;
+        string audienceId = AppConfiguration.Audience.TokenAudienceId;
+        byte[] audienceSecret = TextEncodings.Base64Url.Decode(AppConfiguration.Audience.TokenAudienceSecret);
+
+        app.UseJwtBearerAuthentication(new JwtBearerAuthenticationOptions {
+            AuthenticationMode = AuthenticationMode.Active,
+            AllowedAudiences = new[] { audienceId },                      
+            IssuerSecurityKeyProviders = new IIssuerSecurityKeyProvider[] {
+                new SymmetricKeyIssuerSecurityKeyProvider(issuer, audienceSecret)
+            }
+        });
+    }
+}
+```
+* create WebApiConfig.cs and TestController.cs same as before
+
+### Test From Postman
+* send a post request with the following content to the /token endpoint of authorization server:
+```
+grant_type=password&username=test&password=test&client_id=099153c2625149bc8ecb3e85e03f0022
+```
+and the response is
+```
+{
+    "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1bmlxdWVfbmFtZSI6InRlc3QiLCJzdWIiOiJ0ZXN0Iiwicm9sZSI6InVzZXIiLCJpc3MiOiJKV1RBdXRoU2VydmVyIiwiYXVkIjoiMDk5MTUzYzI2MjUxNDliYzhlY2IzZTg1ZTAzZjAwMjIiLCJleHAiOjE1NjUwNjY2MTksIm5iZiI6MTU2NDk4MDIxOX0.FYnfOYvwMiIfDH-1LC9oZGnb9jEkewk84F4QkHI0uio",
+    "token_type": "bearer",
+    "expires_in": 86399
+}
+```
+* send the following Get request to the /api/test endpoint of the resource server, with the bearer header set to the access_token value got above, and the response is "Hello World".
 
 ### Resources
 
 * AJ Kerezstes, [Token Based Authentication in ASP.Net using JWTs Part 1](https://blogs.ibs.com/2017/11/22/token-based-authentication-in-asp-net-using-jwts-part-1/)
 * Taiseer Joudeh, [JSON Web Token in ASP.NET Web API 2 using Owin](https://bitoftech.net/2014/10/27/json-web-token-asp-net-web-api-2-jwt-owin-authorization-server/)
 * https://stackoverflow.com/questions/26679111/how-is-the-owin-oauth-2-token-actually-created
+* [JWT Decorder](http://calebb.net/)
