@@ -206,56 +206,54 @@ and the response is
 
 ### Generate JWT Outside Authorization Server
 
-Followed Denis Pashkov's article [Create and Consume JWT Tokens in C#](https://www.codeproject.com/Tips/1208535/Create-and-Consume-JWT-Tokens-in-Csharp). It is a console app, add reference to system.identitymodel and system.security, then install package system.identitymodel.tokens.jwt (I use version 4.0.0). I have to change a couple of places in the original code that did not work for me, probably due to the version difference of packages)
+Followed Denis Pashkov's article [Create and Consume JWT Tokens in C#](https://www.codeproject.com/Tips/1208535/Create-and-Consume-JWT-Tokens-in-Csharp), I have created a console application that generates JWT tokens that can be consumed by the resource server defined above. In this way, we can potentially use the resource server without the need of an authorization server.
+
+Create a console app, add reference to System.IdentityModel and System.Security, then install package 
+* System.IdentityModel.Tokens.Jwt -version 4.0.0
+* Microsoft.Owin.Security
+
+). I have to change a couple of places in the original code that did not work for me, probably due to the version difference of packages)
 
 ```C#
+using Microsoft.Owin.Security.DataHandler.Encoder;
 using System;
+using System.Collections.Generic;
 using System.IdentityModel.Tokens;
-using System.Linq;
-using System.Text;
+using System.Security.Claims;
 
 class Program {
     static void Main(string[] args) {
-        Console.WriteLine("");
+        string SignatureAlgorithm = "http://www.w3.org/2001/04/xmldsig-more#hmac-sha256"; 
+        string DigestAlgorithm = "http://www.w3.org/2001/04/xmlenc#sha256"; 
 
-        // Define const Key this should be private secret key  stored in some safe place
-        string key = "401b09eab3c013d4ca54922bb802bec8fd5318192b0a75f201d8b3727429090fb337591abd3e44453b954555b7a0812e1081c39b740293f765eae731f5a65ed1";
+        var keyByteArray = TextEncodings.Base64Url.Decode(AppConfiguration.Audience.TokenAudienceSecret);
+        var signingKey = new SigningCredentials(new InMemorySymmetricSecurityKey(keyByteArray),
+                                                SignatureAlgorithm, DigestAlgorithm);
+        var token = new JwtSecurityToken(AppConfiguration.TokenIssuer, AppConfiguration.Audience.TokenAudienceId, new List<Claim> {
+            new Claim("sub", "test"),
+            new Claim("role", "user")
+        }, DateTime.Now, DateTime.Now.AddHours(1), signingKey);
 
-        // Create Security key using private key above:
-        // not that latest version of JWT using Microsoft namespace instead of System
-        var securityKey = new InMemorySymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
-
-        // Also note that securityKey length should be >256b
-        // so you have to make sure that your private key has a proper length
-        var credentials = new SigningCredentials
-                          (securityKey, SecurityAlgorithms.HmacSha256Signature, SecurityAlgorithms.DsaSha1Signature);
-
-        // Finally create a Token
-        var header = new JwtHeader(credentials);
-
-        // Some PayLoad that contain information about the  customer
-        var payload = new JwtPayload {
-            { "some ", "hello "},
-            { "scope", "http://dummy.com/"},
-        };
-
-        var secToken = new JwtSecurityToken(header, payload);
         var handler = new JwtSecurityTokenHandler();
-
-        // Token to String so you can use it in your client
-        var tokenString = handler.WriteToken(secToken);
-
+        var tokenString = handler.WriteToken(token);
         Console.WriteLine(tokenString);
-        
-        Console.WriteLine("Consume Token");
-            
-        // And finally when you received token from client
-        // you can either validate it or try to read
-        var token = handler.ReadToken(tokenString) as JwtSecurityToken;
-        Console.WriteLine(token.Payload.First().Value);
-
         Console.ReadLine();
     }
+}
+```
+```C#
+public class AppConfiguration {
+    public static string TokenIssuer => "JWTAuthServer";
+
+    public static Audience Audience = new Audience {
+        TokenAudienceId = "099153c2625149bc8ecb3e85e03f0022",
+        TokenAudienceSecret = "IxrAjDoa2FqElO7IhrSrUJELhUckePEPVpaePlS_Xaw",
+    };
+}
+
+public class Audience {
+    public string TokenAudienceId { get; set; }
+    public string TokenAudienceSecret { get; set; }
 }
 ```
 
