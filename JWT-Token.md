@@ -6,9 +6,9 @@ The consuming of the JWT token can be handled by the Microsoft.Owin.Security.Jwt
 
 * add reference to System.IdentityModel.dll
 * install the following packages:
-  ** Microsoft.Owin.Host.SystemWeb
-  ** Microsoft.Owin.Security.OAuth
-  ** System.IdentityModel.Tokens.Jwt -Version 4.0.0
+  * Microsoft.Owin.Host.SystemWeb
+  * Microsoft.Owin.Security.OAuth
+  * System.IdentityModel.Tokens.Jwt -Version 4.0.0
 * add registered client/audience list:
 ```C#
 public class AppConfiguration {
@@ -142,10 +142,10 @@ What makes the access token to be in the JWT format is the set to the property A
 ### Resource Server
 
 * install the following packages:  
-  ** Microsoft.Owin.Host.SystemWeb
-  ** Microsoft.Owin.Security.Jwt
-  ** Microsoft.AspNet.WebApi
-  ** Microsoft.AspNet.WebApi.Owin
+  * Microsoft.Owin.Host.SystemWeb
+  * Microsoft.Owin.Security.Jwt
+  * Microsoft.AspNet.WebApi
+  * Microsoft.AspNet.WebApi.Owin
 * store client id and secret:
 ```C#
 public class AppConfiguration {
