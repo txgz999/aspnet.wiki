@@ -208,11 +208,9 @@ and the response is
 
 Followed Denis Pashkov's article [Create and Consume JWT Tokens in C#](https://www.codeproject.com/Tips/1208535/Create-and-Consume-JWT-Tokens-in-Csharp), I have created a console application that generates JWT tokens that can be consumed by the resource server defined above. In this way, we can potentially use the resource server without the need of an authorization server.
 
-Create a console app, add reference to System.IdentityModel and System.Security, then install package 
+Create a console app, add reference to System.IdentityModel and System.Security, then install packages 
 * System.IdentityModel.Tokens.Jwt -version 4.0.0
 * Microsoft.Owin.Security
-
-). I have to change a couple of places in the original code that did not work for me, probably due to the version difference of packages)
 
 ```C#
 using Microsoft.Owin.Security.DataHandler.Encoder;
