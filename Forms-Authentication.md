@@ -343,6 +343,30 @@ private void AttemptLogin() {
   ...
 ```
 
+* Question: How does server determine if user is authenticated?
+* Answer: A user is authenticated if User.Identity.IsAuthenticated returns true, where User is a property that we can find in various places, such as a property of the controller and httpcontext. For example the Authorize attribute that that information to tell if user is authenticated, see https://github.com/aspnet/AspNetWebStack/blob/master/src/System.Web.Http/AuthorizeAttribute.cs.
+ 
+In ASP.NET framework, the proper place to set up user authentication status is in an AuthenticateRequest event handler in the ASP.NET pipeline. https://stackoverflow.com/questions/9594229/accessing-session-using-asp-net-web-api
+
+In Forms Authentication, this happens in the http module FormsAuthenticationModule
+https://github.com/microsoft/referencesource/blob/master/System.Web/Security/FormsAuthenticationModule.cs
+* in the Init method, attach an event handler OnEnter to the AuthenticateRequest event
+* in the OnEnter method, calls the OnAuthenticate method
+* in the OnAuthenticate method, 
+```C#
+// Step 6: Create a user object for the ticket
+e.Context.SetPrincipalNoDemand(new GenericPrincipal(new FormsIdentity(ticket2), new String[0]));
+```
+Notice SetPrincipalNoDemand is defined in the HttpContext class, and it is equivalent to us to set User property to HttpContext, since the User property is defined as
+```C#
+public IPrincipal User {
+    get { return _principalContainer.Principal; }
+
+    [SecurityPermission(SecurityAction.Demand, ControlPrincipal=true)]
+    set { SetPrincipalNoDemand(value); }
+}
+```
+
 ### Additional Readings
 
 * stackoverflow, [Is Forms Authentication more secure than storing user identity in ASP.NET_session (session hijacking)](https://stackoverflow.com/questions/8392804/is-forms-authentication-more-secure-than-storing-user-identity-in-asp-net-sessio)
