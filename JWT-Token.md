@@ -267,11 +267,11 @@ public static byte[] Base64UrlDecode(string base64String) {
     return Convert.FromBase64String(base64String);
 }
 ```
-Then the code
+Then the following line of code
 ```C#
 var keyByteArray = TextEncodings.Base64Url.Decode(AppConfiguration.Audience.TokenAudienceSecret);
 ```
-can be changed to
+can be replaced by
 ```C#
 var keyByteArray = Base64UrlDecode(AppConfiguration.Audience.TokenAudienceSecret);
 ```
