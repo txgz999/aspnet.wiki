@@ -255,6 +255,28 @@ public class Audience {
 }
 ```
 
+The reason of using the package Microsoft.Owin.Security is to decode a base64 string as in TextEncodings.Base64Url.Decode. If we prefer not to install that package, we can create own equivalent method:
+```C#
+public static byte[] Base64UrlDecode(string base64String) {
+    base64String = base64String.Replace("-", "+").Replace("_", "/");
+    var base64 = Encoding.ASCII.GetBytes(base64String);
+    var padding = base64.Length * 3 % 4;
+    if (padding != 0) {
+        base64String = base64String.PadRight(base64String.Length + padding, '=');
+    }
+    return Convert.FromBase64String(base64String);
+}
+```
+Then the code
+```C#
+var keyByteArray = TextEncodings.Base64Url.Decode(AppConfiguration.Audience.TokenAudienceSecret);
+```
+can be changed to
+```C#
+var keyByteArray = Base64UrlDecode(AppConfiguration.Audience.TokenAudienceSecret);
+```
+For details, see https://stackoverflow.com/questions/41685931/textencodings-base64url-decode-vs-convert-frombase64string and https://stackoverflow.com/questions/26353710/how-to-achieve-base64-url-safe-encoding-in-c
+
 ### Resources
 
 * AJ Kerezstes, [Token Based Authentication in ASP.Net using JWTs Part 1](https://blogs.ibs.com/2017/11/22/token-based-authentication-in-asp-net-using-jwts-part-1/)
