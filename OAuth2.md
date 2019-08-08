@@ -365,6 +365,112 @@ An access token is valid for only a fixed amount of time, specified in AccessTok
 
 Refresh token grant request can be sent to authorization server no matter the access token has expired or not. Notice that we should not include the access token in the bearer header when making this request. The reason is access token is for requests to resource server, not for requests to authorization server. Secondary even if we have a dual purpose server, we still should not include the access token, although it is harmless to do that if the access token has not expired, but if the access token is already expired, doing so would cause failure to the request.
 
+### Integrate Token Authentication with Forms Authentication
+
+Brock Allen explain the idea of using SuppressDefaultHostAuthentication and HostAuthenticationFilter to integrate token authentication with forms authentication well in [Host authentication and Web API with OWIN and active vs. passive authentication middleware](https://brockallen.com/2013/10/27/host-authentication-and-web-api-with-owin-and-active-vs-passive-authentication-middleware/0).
+
+As test, we create an ASP.NET Web application as both authentication server and resource server that supports web api, as well as the origin of the client. We also assume this application shares the relevent web.config elements with another web application which contains login form to make thse two share the forms authentication ticket.
+
+* we need to modify SimpleAuthorizationServerProvider to look at user name from forms authentication ticket:
+```C#
+public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context) {
+    var userName = context.UserName;
+    var password = context.Password;
+
+    var formsAuthenticationTicketCookie = context.Request.Cookies[FormsAuthentication.FormsCookieName];
+
+    if (string.IsNullOrWhiteSpace(userName) && string.IsNullOrWhiteSpace(password)) {
+        if (formsAuthenticationTicketCookie != null) {
+            var formsAuthenticationTicket = FormsAuthentication.Decrypt(formsAuthenticationTicketCookie);
+            userName = formsAuthenticationTicket.Name;
+        }
+    }
+    else {
+        if (userName == "test" && password == "test") {
+            if (formsAuthenticationTicketCookie==null) {
+                FormsAuthentication.SetAuthCookie(userName, false);
+            }
+        }
+        else {
+            context.SetError("invalid_grant", "The user name or password is incorrect.");
+            return;
+        }
+    }
+
+    var identity = new ClaimsIdentity(context.Options.AuthenticationType);
+    identity.AddClaim(new Claim("sub", userName));
+    identity.AddClaim(new Claim("role", "user"));
+
+    context.Validated(identity);
+}
+```
+* then we modify Startup.cs:
+```C#
+public void Configuration(IAppBuilder app) {
+    ConfigureOAuth(app);
+
+    HttpConfiguration config = new HttpConfiguration();
+    config.SuppressDefaultHostAuthentication();
+    config.Filters.Add(new HostAuthenticationFilter(OAuthDefaults.AuthenticationType));
+    WebApiConfig.Register(config);
+    app.UseWebApi(config);
+}
+
+public void ConfigureOAuth(IAppBuilder app) {
+    var oAuthServerOptions = new OAuthAuthorizationServerOptions() {
+        AllowInsecureHttp = true,
+        TokenEndpointPath = new PathString("/token"),
+        AccessTokenExpireTimeSpan = TimeSpan.FromDays(1),
+        Provider = new SimpleAuthorizationServerProvider(),
+    };
+    app.UseOAuthAuthorizationServer(oAuthServerOptions);
+
+    app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions());
+}
+```
+* as test, we create an index.htm file
+```html
+<script src="https://code.jquery.com/jquery-1.12.4.js"
+            integrity="sha256-Qw82+bXyGq6MydymqBxNPYTaUXXq7c8v3CwiYwLLNXU="
+            crossorigin="anonymous"></script>
+
+<button type="button" onclick="requestToken()">Request Token</button>
+<button type="button" onclick="requestData()">Request Data</button>
+
+<script>
+    var token;
+    function requestToken() {
+        $.ajax({
+            type: "POST",
+            url: 'token',
+            data: { grant_type: 'password' },
+            dataType: 'json',
+            success: function (e) {
+                token = e.access_token;
+                alert(token);
+            }
+        });
+    }
+
+    function requestData() {
+        $.ajax({
+            headers: {
+                'Authorization': 'Bearer ' + token
+            },
+            cache: false,
+            type: "GET",
+            url: 'api/values',
+            success: function (e) {
+                alert(e);
+            },
+            error: function (e) {
+                alert(e.statusText);
+            }
+        });
+    }
+</script>
+```
+
 ### Resources
 
 * [IETF RFC 6749 The OAuth 2.0 Authorization Framework](https://tools.ietf.org/html/rfc6749#section-4.3)
