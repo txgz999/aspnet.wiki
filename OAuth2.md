@@ -367,9 +367,9 @@ Refresh token grant request can be sent to authorization server no matter the ac
 
 ### Integrate Token Authentication with Forms Authentication
 
-Brock Allen explain the idea of using SuppressDefaultHostAuthentication and HostAuthenticationFilter to integrate token authentication with forms authentication well in [Host authentication and Web API with OWIN and active vs. passive authentication middleware](https://brockallen.com/2013/10/27/host-authentication-and-web-api-with-owin-and-active-vs-passive-authentication-middleware/0).
+Brock Allen explained the idea of using SuppressDefaultHostAuthentication and HostAuthenticationFilter to integrate token authentication with forms authentication well in [Host authentication and Web API with OWIN and active vs. passive authentication middleware](https://brockallen.com/2013/10/27/host-authentication-and-web-api-with-owin-and-active-vs-passive-authentication-middleware/0).
 
-As test, we create an ASP.NET Web application as both authentication server and resource server that supports web api, as well as the origin of the client. We also assume this application shares the relevant web.config elements with another web application which contains login form to make these two share the forms authentication ticket.
+As demo, we create an ASP.NET Web application as both authentication server and resource server that supports web api, as well as the origin of the client. We also assume this application shares the relevant web.config elements with another web application which contains a login form to make these two share the forms authentication ticket.
 
 * we need to modify SimpleAuthorizationServerProvider to look at user name from forms authentication ticket:
 ```C#
@@ -428,7 +428,7 @@ public void ConfigureOAuth(IAppBuilder app) {
     app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions());
 }
 ```
-* as test, we create an index.htm file
+* as test, we create a html page (index.htm)
 ```html
 <script src="https://code.jquery.com/jquery-1.12.4.js"
             integrity="sha256-Qw82+bXyGq6MydymqBxNPYTaUXXq7c8v3CwiYwLLNXU="
@@ -470,6 +470,14 @@ public void ConfigureOAuth(IAppBuilder app) {
     }
 </script>
 ```
+
+Then we can test in the following steps:
+* log in from the other application
+* go to index.htm
+* click the “Request Data” button to confirm that we cannot access the secured data
+* click the “Request Token” button, store the returned access token in memory
+* click the “Request Token” button to confirm that we can access the secured data now
+
 
 ### Resources
 
