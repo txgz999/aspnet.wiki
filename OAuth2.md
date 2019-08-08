@@ -369,7 +369,7 @@ Refresh token grant request can be sent to authorization server no matter the ac
 
 Brock Allen explain the idea of using SuppressDefaultHostAuthentication and HostAuthenticationFilter to integrate token authentication with forms authentication well in [Host authentication and Web API with OWIN and active vs. passive authentication middleware](https://brockallen.com/2013/10/27/host-authentication-and-web-api-with-owin-and-active-vs-passive-authentication-middleware/0).
 
-As test, we create an ASP.NET Web application as both authentication server and resource server that supports web api, as well as the origin of the client. We also assume this application shares the relevent web.config elements with another web application which contains login form to make thse two share the forms authentication ticket.
+As test, we create an ASP.NET Web application as both authentication server and resource server that supports web api, as well as the origin of the client. We also assume this application shares the relevant web.config elements with another web application which contains login form to make these two share the forms authentication ticket.
 
 * we need to modify SimpleAuthorizationServerProvider to look at user name from forms authentication ticket:
 ```C#
