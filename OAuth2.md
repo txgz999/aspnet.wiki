@@ -514,7 +514,7 @@ Then we can test in the following steps:
 * go to index.htm
 * click the “Request Data” button to confirm that we cannot access the secured data
 * click the “Request Token” button, store the returned access token in memory
-* click the “Request Token” button to confirm that we can access the secured data now
+* click the “Request Data” button to confirm that we can access the secured data now
 
 
 ### Resources
