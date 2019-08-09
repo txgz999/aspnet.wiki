@@ -428,7 +428,7 @@ public void ConfigureOAuth(IAppBuilder app) {
     app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions());
 }
 ```
-* as test, we create a html page (index.htm)
+* create a html page (index.htm) for testing:
 ```html
 <script src="https://code.jquery.com/jquery-1.12.4.js"
             integrity="sha256-Qw82+bXyGq6MydymqBxNPYTaUXXq7c8v3CwiYwLLNXU="
