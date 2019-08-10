@@ -280,13 +280,13 @@ because otherwise the following error occurs:
 
 This section was added by the Microsoft.AspNet.WebApi.Core package (as seen in its Content\web.config.transform file), which is a dependency of Microsoft.AspNet.WebApi.Owin (seen from the PackageReference->Dependencies tab on https://www.nuget.org/packages/Microsoft.AspNet.WebApi.Owin/).
 
-Now the call to get token and get api data both work fine. There is no need to install any extra Nuget packages, although though some relevant packages provide more granular controls The following packages are available:
+Now the call to get token and get api data both work fine. There is no need to install any extra Nuget packages, although some relevant packages provide more granular controls. The following packages are available:
 * Microsoft.Owin.Cors in http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/, to be used for non-webapi applications
 * Microsoft.AspNet.WebApi.Cors in https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/enabling-cross-origin-requests-in-web-api, to be used for webapi applications
 
 # Authentication Ticket
 
-In the authorization server code above, we have seen a token is created from an identity as follows:
+When the authorization server sends token to client,  it also sends an expires_in value, so clients knows when the token will expire. But how would resource server knows if a token expires? The expiration time actually is in the token. In the authorization server code above, we have seen a token is created from an identity as follows:
 ```C#
 public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvider {
     ...
@@ -309,7 +309,7 @@ is equivalent to
    var ticket = new AuthenticationTicket(identity, new AuthenticationProperties());
    context.Validated(ticket);
 ```
-The token can be considered as an encrypted version of the ticket, and can beconverted in both ways. The ticket contains user identity property as well as an `AuthenticationProperties` object which contains a list of properties. One of these elements is `ExpiresUtc`, which tells when the ticket would expire. The resource server once get the bearer token from client, converst the tocket to a ticket, then check the `ExpiresUtc` value to see if the token has been expired. Notice even if we just create an AuthenticationProperties object will empty elements. The authentication server would fill elements for it. For example, the `ExpiresUtc` is filled based on the AccessTokenExpireTimeSpan setting. We can observe  in more detail by introduce a custom AccessTokenFormat class, this class is called by the `Validated` method to convert ticket to token and back. It contains two methods, `Protected` and `Unprotected` to do the work: `Protected` converts ticket to token. Form the image below, we can see that when `Protected` is called the `AuthenticationProperties` object  already has `ExpiresUtc` filled:
+The token can be considered as an encrypted version of the ticket, and can be converted in both ways. The ticket contains user identity property as well as an `AuthenticationProperties` object which contains a list of properties. One of these elements is `ExpiresUtc`, which tells when the ticket would expire. The resource server once get the bearer token from client, converst the tocket to a ticket, then check the `ExpiresUtc` value to see if the token has been expired. Notice even if we just create an AuthenticationProperties object will empty elements. The authentication server would fill elements for it. For example, the `ExpiresUtc` is filled based on the AccessTokenExpireTimeSpan setting. We can observe  in more detail by introduce a custom AccessTokenFormat class, this class is called by the `Validated` method to convert ticket to token and back. It contains two methods, `Protected` and `Unprotected` to do the work: `Protected` converts ticket to token. Form the image below, we can see that when `Protected` is called the `AuthenticationProperties` object  already has `ExpiresUtc` filled:
 ```C#
 var oAuthServerOptions = new OAuthAuthorizationServerOptions() {
     AllowInsecureHttp = true,
