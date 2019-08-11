@@ -465,10 +465,37 @@ public void ConfigureOAuth(IAppBuilder app) {
 
     app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions());
 }
-* create an extension of the Authorize attribute, which uses token authentication in this environment, to check if the form authentication ticket is present and valid:
+* create an extension to the Authorize attribute, which uses token authentication in this environment, to check if the form authentication ticket is present and valid:
+```C#
+[AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, Inherited = true, AllowMultiple = true)]
+public class CustomAuthorizeAttribute : AuthorizeAttribute {
+    public override void OnAuthorization(HttpActionContext actionContext) {
+        if (actionContext != null && !IsFormsAuthenticated(actionContext)) {
+            HandleUnauthorizedRequest(actionContext);
+        }
+        base.OnAuthorization(actionContext);
+    }
 
+    private bool IsFormsAuthenticated(HttpActionContext actionContext) {
+        var cookies = actionContext.Request.Headers.GetCookies(FormsAuthentication.FormsCookieName).FirstOrDefault();
+        if (cookies != null) {
+            var formsAuthenticationTicketCookie = cookies[FormsAuthentication.FormsCookieName].Value;
+            var formsAuthenticationTicket = FormsAuthentication.Decrypt(formsAuthenticationTicketCookie);
+            if (!formsAuthenticationTicket.Expired) return true;
+        }
+        return false;
+    }
+}
+```
 * apply the new authorize attribute to secure resource:
-
+```C#
+[RoutePrefix("api/test")]
+public class TestController : ApiController {
+    [CustomAuthorize]
+    public IHttpActionResult Get() {
+        return Ok("Hello World");
+    }
+}
 ```
 * create a html page (index.htm) for testing:
 ```html
@@ -490,6 +517,9 @@ public void ConfigureOAuth(IAppBuilder app) {
             success: function (e) {
                 token = e.access_token;
                 alert(token);
+            },
+            error: function (e) {
+                alert(e.status + ': ' + e.statusText);
             }
         });
     }
@@ -501,12 +531,12 @@ public void ConfigureOAuth(IAppBuilder app) {
             },
             cache: false,
             type: "GET",
-            url: 'api/values',
+            url: 'api/test',
             success: function (e) {
                 alert(e);
             },
             error: function (e) {
-                alert(e.statusText);
+                alert(e.status + ': ' + e.statusText);
             }
         });
     }
@@ -516,11 +546,11 @@ public void ConfigureOAuth(IAppBuilder app) {
 Then we can test in the following steps:
 * log in from the other application
 * go to index.htm
-* click the “Request Data” button to confirm that we cannot access the secured data
+* click the “Request Data” button to confirm that we cannot access the secured resource
 * click the “Request Token” button, store the returned access token in memory
-* click the “Request Data” button to confirm that we can access the secured data now
+* click the “Request Data” button to confirm that we can access the secured resource
 * log out from the other application
-* click the 
+* click the “Request Data” button to confirm that we cannot access the secured resource
 
 ### Resources
 
