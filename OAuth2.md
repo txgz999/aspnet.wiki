@@ -474,10 +474,10 @@ public void ConfigureOAuth(IAppBuilder app) {
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, Inherited = true, AllowMultiple = true)]
 public class CustomAuthorizeAttribute : AuthorizeAttribute {
     public override void OnAuthorization(HttpActionContext actionContext) {
-        if (actionContext != null && !IsFormsAuthenticated(actionContext)) {
+        base.OnAuthorization(actionContext);
+        if (!IsFormsAuthenticated(actionContext)) {
             HandleUnauthorizedRequest(actionContext);
         }
-        base.OnAuthorization(actionContext);
     }
 
     private bool IsFormsAuthenticated(HttpActionContext actionContext) {
