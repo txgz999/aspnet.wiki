@@ -417,17 +417,19 @@ public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwner
 
     var formsAuthenticationTicketCookie = context.Request.Cookies[FormsAuthentication.FormsCookieName];
 
-    if (string.IsNullOrWhiteSpace(userName) && string.IsNullOrWhiteSpace(password)) {
+    if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(password)) {
         if (formsAuthenticationTicketCookie != null) {
             var formsAuthenticationTicket = FormsAuthentication.Decrypt(formsAuthenticationTicketCookie);
-            userName = formsAuthenticationTicket.Name;
+            if (!formsAuthenticationTicket.Expired) userName = formsAuthenticationTicket.Name;
+        }
+        if (string.IsNullOrWhiteSpace(userName)) {
+            context.SetError("invalid_grant", "The user has not authenticated via forms authentication, username and password are required.");
+            return;
         }
     }
     else {
         if (userName == "test" && password == "test") {
-            if (formsAuthenticationTicketCookie==null) {
-                FormsAuthentication.SetAuthCookie(userName, false);
-            }
+            FormsAuthentication.SetAuthCookie(userName, false);
         }
         else {
             context.SetError("invalid_grant", "The user name or password is incorrect.");
@@ -438,7 +440,6 @@ public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwner
     var identity = new ClaimsIdentity(context.Options.AuthenticationType);
     identity.AddClaim(new Claim("sub", userName));
     identity.AddClaim(new Claim("role", "user"));
-
     context.Validated(identity);
 }
 ```
