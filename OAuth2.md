@@ -556,6 +556,10 @@ Then we can test in the following steps:
 * log out from the other application
 * click the “Request Data” button to confirm that we cannot access the secured resource
 
+Both forms authentication ticket and access token has expiration time, it is hard to make them expire at the same time, but there is no need to do so. When access token expires, the client can request a new token as long as the forms authentication ticket is still valid. Normally a possible shortcoming of storing token in memory is when user clicks the Refresh button, the token is gone and thus user has to login again. But it is not an issue in our approach since the client can request token again without the need to have username and password. The approach also avoid the need to have refresh token. The Angular client should behave as follows 
+* when entering the home page or when request a resource, if it does not have a valid token (either missing or expired) request one first (don’t send the old token in authorization header when requesting a new token). Only if no token returned, take user to the login page
+* (optionally) while user is working, the client should send request to server to extend the forms authentication ticket and get new access token behind the scene
+
 ### Resources
 
 * [IETF RFC 6749 The OAuth 2.0 Authorization Framework](https://tools.ietf.org/html/rfc6749#section-4.3)
