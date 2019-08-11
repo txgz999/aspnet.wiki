@@ -286,7 +286,7 @@ Now the call to get token and get api data both work fine. There is no need to i
 
 ### Authentication Ticket
 
-The authorization server sends an expires_in value along with the access token to client,  so clients knows when the token will expire. But how would resource server know if a token expires when receiving it? The expiration time actually is stored inside the token. In the authorization server code above, we have seen a token is created from an identity as follows:
+The authorization server sends the access token alon with an expires_in value to client, so clients knows when the token will expire. But how would the resource server know if the access token expires when receiving it? The expiration time actually is stored inside the access token although the client cannot access it. In the authorization server code above, we have seen a token is created from an identity as follows:
 ```C#
 public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvider {
     ...
@@ -389,7 +389,7 @@ grant_type=password&username=test&password=test
     "refresh_token": "db90d23ad50347399cc3df71f7acce37"
 }
 ```
-Later when we want to get new tokens, we can send a post request with the following content
+Later on when we want to get new tokens, we can send a post request with the following content
 ```
 grant_type=refresh_token&refresh_token=db90d23ad50347399cc3df71f7acce37
 ```
@@ -405,9 +405,12 @@ Refresh token grant request can be sent to the authorization server no matter if
 
 ### Integrate Token Authentication with Forms Authentication
 
-Brock Allen explained the idea of using SuppressDefaultHostAuthentication and HostAuthenticationFilter to integrate token authentication with forms authentication well in [Host authentication and Web API with OWIN and active vs. passive authentication middleware](https://brockallen.com/2013/10/27/host-authentication-and-web-api-with-owin-and-active-vs-passive-authentication-middleware/0).
+Brock Allen explained the idea of using SuppressDefaultHostAuthentication and HostAuthenticationFilter to integrate token authentication with forms authentication well in [Host authentication and Web API with OWIN and active vs. passive authentication middleware](https://brockallen.com/2013/10/27/host-authentication-and-web-api-with-owin-and-active-vs-passive-authentication-middleware/0). This allows the web api endpoints to use bearer token whereas other elements in the application uses authentication specified in the web.config. It is not exactly want we want, but can serve as the starting point. Our goal is to use both forms authentication, which is a good choice to allow multiple web applications (webform, mvc, web api) to share authentication, as well as token authentication, which is an ideal approach to avoid CRSF attack and is popular in web api application that serves angular client, to guard the resources. We consider the situation that we have an web api application that shares forms authentication with many other applications and serves secured data to an angular client. What we want to achieve
+* the web api application can generate access token based on user identity stored in forms authentication, which allows user to login from a different site then come to the angular site to send request to resources in this web api application
+* the web api application can also generate forms authentication ticket as well access token when user wants to login from it directly
+* the secured resources in the web api application can be accessed only when the client presents both a valid forms authentication ticket and a valid access token.
 
-As demo, we create an ASP.NET Web application as both authentication server and resource server that supports web api, as well as the origin of the client. We also assume this application shares the relevant web.config elements with another web application, which contains a login form and logout button, to make these two share the forms authentication ticket. Our goal is to make the resources in web api application to be guarded by dual authentications: the client has to present both a valid forms authentication ticket cookie as well as a bearer token in order to access secured resource.
+As demo, we create an ASP.NET Web application as both authentication server and resource server that supports web api, as well as the origin of the client. We also assume this application shares the relevant web.config elements with another web application, which contains a login form and logout button, to make these two share the forms authentication ticket.
 
 * we need to modify SimpleAuthorizationServerProvider to look at user name from forms authentication ticket:
 ```C#
