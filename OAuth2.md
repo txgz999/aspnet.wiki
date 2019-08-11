@@ -284,7 +284,7 @@ Now the call to get token and get api data both work fine. There is no need to i
 * Microsoft.Owin.Cors in http://bitoftech.net/2014/06/01/token-based-authentication-asp-net-web-api-2-owin-asp-net-identity/, to be used for non-webapi applications
 * Microsoft.AspNet.WebApi.Cors in https://docs.microsoft.com/en-us/aspnet/web-api/overview/security/enabling-cross-origin-requests-in-web-api, to be used for webapi applications
 
-# Authentication Ticket
+### Authentication Ticket
 
 When the authorization server sends token to client,  it also sends an expires_in value, so clients knows when the token will expire. But how would resource server knows if a token expires? The expiration time actually is in the token. In the authorization server code above, we have seen a token is created from an identity as follows:
 ```C#
@@ -407,7 +407,7 @@ Refresh token grant request can be sent to the authorization server no matter if
 
 Brock Allen explained the idea of using SuppressDefaultHostAuthentication and HostAuthenticationFilter to integrate token authentication with forms authentication well in [Host authentication and Web API with OWIN and active vs. passive authentication middleware](https://brockallen.com/2013/10/27/host-authentication-and-web-api-with-owin-and-active-vs-passive-authentication-middleware/0).
 
-As demo, we create an ASP.NET Web application as both authentication server and resource server that supports web api, as well as the origin of the client. We also assume this application shares the relevant web.config elements with another web application, which contains a login form and logout button, to make these two share the forms authentication ticket. Our goal is to make the resources in web api application to be guarded by double authentication (forms authentication and token authentication).
+As demo, we create an ASP.NET Web application as both authentication server and resource server that supports web api, as well as the origin of the client. We also assume this application shares the relevant web.config elements with another web application, which contains a login form and logout button, to make these two share the forms authentication ticket. Our goal is to make the resources in web api application to be guarded by double authentication: the client has to present both a valid forms authentication ticket cookie as well as a bearer token in order to access the secured resource.
 
 * we need to modify SimpleAuthorizationServerProvider to look at user name from forms authentication ticket:
 ```C#
