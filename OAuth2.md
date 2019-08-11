@@ -469,7 +469,7 @@ public void ConfigureOAuth(IAppBuilder app) {
 
     app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions());
 }
-* create an extension to the Authorize attribute, which uses token authentication in this environment, to check if the form authentication ticket is present and valid:
+* create an extension to the Authorize attribute (https://github.com/aspnet/AspNetWebStack/blob/master/src/System.Web.Http/AuthorizeAttribute.cs), which uses token authentication in this environment, to have additional checking on if the form authentication ticket is present and valid:
 ```C#
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, Inherited = true, AllowMultiple = true)]
 public class CustomAuthorizeAttribute : AuthorizeAttribute {
@@ -478,6 +478,14 @@ public class CustomAuthorizeAttribute : AuthorizeAttribute {
         if (!IsFormsAuthenticated(actionContext)) {
             HandleUnauthorizedRequest(actionContext);
         }
+    }
+
+    // https://stackoverflow.com/questions/42505523/how-to-return-custom-message-if-authorize-fails-in-webapi
+    protected override void HandleUnauthorizedRequest(HttpActionContext actionContext) {
+        actionContext.Response = new HttpResponseMessage {
+            StatusCode = HttpStatusCode.Unauthorized,
+            Content = new StringContent("Authorization has been denied for this request.")
+        };
     }
 
     private bool IsFormsAuthenticated(HttpActionContext actionContext) {
