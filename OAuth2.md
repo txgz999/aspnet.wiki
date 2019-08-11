@@ -399,15 +399,15 @@ The endpoint specified in TokenEndpointPath (e.g. /token) is for both generating
 
 Why do we need both access token and refresh token? Access token contains user claims. Those claims were up to date only when the access token is generated. We need to update it periodically to avoid the claims to be obsolete. Refresh token only authenticates user, so we can use it to update user data in the access token periodically without requiring user login again. Refresh token provides a way to update user authorization information periodically.
 
-An access token is valid for only a fixed amount of time, specified in AccessTokenExpireTimeSpan. OAuth spec does not define protocol for the refresh token life time. It is up to the authorization server implementation to decide if they refresh toke can be used forever or how to retire it.
+An access token is valid for only a fixed amount of time, specified in AccessTokenExpireTimeSpan. OAuth spec does not define protocol for the refresh token life time. It is up to the authorization server implementation to decide if their refresh toke can be used forever or how to retire it.
 
-Refresh token grant request can be sent to authorization server no matter the access token has expired or not. Notice that we should not include the access token in the bearer header when making this request. The reason is access token is for requests to resource server, not for requests to authorization server. Secondary even if we have a dual purpose server, we still should not include the access token, although it is harmless to do that if the access token has not expired, but if the access token is already expired, doing so would cause failure to the request.
+Refresh token grant request can be sent to the authorization server no matter if the access token has expired or not. Notice that we should not include the access token in the bearer header when making this request. The reason is access token is for requests to resource server, not for requests to authorization server. Secondary even if we have a dual purpose server, we still should not include the access token, although it is harmless to do that if the access token has not expired, if the access token is already expired, doing so would cause failure to the request.
 
 ### Integrate Token Authentication with Forms Authentication
 
 Brock Allen explained the idea of using SuppressDefaultHostAuthentication and HostAuthenticationFilter to integrate token authentication with forms authentication well in [Host authentication and Web API with OWIN and active vs. passive authentication middleware](https://brockallen.com/2013/10/27/host-authentication-and-web-api-with-owin-and-active-vs-passive-authentication-middleware/0).
 
-As demo, we create an ASP.NET Web application as both authentication server and resource server that supports web api, as well as the origin of the client. We also assume this application shares the relevant web.config elements with another web application which contains a login form to make these two share the forms authentication ticket.
+As demo, we create an ASP.NET Web application as both authentication server and resource server that supports web api, as well as the origin of the client. We also assume this application shares the relevant web.config elements with another web application, which contains a login form and logout button, to make these two share the forms authentication ticket. Our goal is to make the resources in web api application to be guarded by double authentication (forms authentication and token authentication).
 
 * we need to modify SimpleAuthorizationServerProvider to look at user name from forms authentication ticket:
 ```C#
@@ -465,6 +465,10 @@ public void ConfigureOAuth(IAppBuilder app) {
 
     app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions());
 }
+* create an extension of the Authorize attribute, which uses token authentication in this environment, to check if the form authentication ticket is present and valid:
+
+* apply the new authorize attribute to secure resource:
+
 ```
 * create a html page (index.htm) for testing:
 ```html
@@ -515,7 +519,8 @@ Then we can test in the following steps:
 * click the “Request Data” button to confirm that we cannot access the secured data
 * click the “Request Token” button, store the returned access token in memory
 * click the “Request Data” button to confirm that we can access the secured data now
-
+* log out from the other application
+* click the 
 
 ### Resources
 
