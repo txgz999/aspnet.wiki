@@ -469,6 +469,7 @@ public void ConfigureOAuth(IAppBuilder app) {
 
     app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions());
 }
+```
 * create an extension to the Authorize attribute (https://github.com/aspnet/AspNetWebStack/blob/master/src/System.Web.Http/AuthorizeAttribute.cs), which uses token authentication in this environment, to have additional checking on if the form authentication ticket is present and valid:
 ```C#
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, Inherited = true, AllowMultiple = true)]
