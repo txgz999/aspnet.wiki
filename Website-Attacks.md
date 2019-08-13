@@ -2,6 +2,10 @@
 
 CSRF (Cross-Site Request Forgery)
 
+* Rob Shapland, [Cross-site request forgery: Lessons from a CSRF attack example](https://www.computerweekly.com/tip/Cross-site-request-forgery-Lessons-from-a-CSRF-attack-example)
+* [Cross site request forgery (CSRF) attack](https://www.imperva.com/learn/application-security/csrf-cross-site-request-forgery/)
+* [Common CSRF Prevention Misconceptions](https://www.nccgroup.trust/us/about-us/newsroom-and-events/blog/2017/september/common-csrf-prevention-misconceptions/)
+
 Attackers allure our user to submit request to our website unintentionally to cause some damage to the user or to the website.
 
 The prerequisite for this attack to work is the user has logged in to our website, and their identity is stored in cookie.
@@ -10,10 +14,6 @@ It utilizes the following nature of the cookie: each cookie belongs to a domain,
 
 Such a request can be made by user clicking a hyperlink in an email he receives, or by a script that runs when user load a document.
 
-* Rob Shapland, [Cross-site request forgery: Lessons from a CSRF attack example](https://www.computerweekly.com/tip/Cross-site-request-forgery-Lessons-from-a-CSRF-attack-example)
-* [Cross site request forgery (CSRF) attack](https://www.imperva.com/learn/application-security/csrf-cross-site-request-forgery/)
-
-CSRF
 * CSRF attacker allures our users to submit malicious request to our server. The submit form comes from the attacker, but it submits request to our server
 * CSRF attacker cannot read or change cookies in our site
 * CSRF attacker cannot get data from our site
