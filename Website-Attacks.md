@@ -4,6 +4,12 @@ CSRF (Cross-Site Request Forgery)
 
 Attackers allure our user to submit request to our website unintentionally to cause some damage to the user or to the website.
 
+The prerequisite for this attack to work is the user has logged in to our website, and their identity is stored in cookie.
+
+It utilizes the following nature of the cookie: each cookie belongs to a domain, and it gets send with request to servers that belong to that domain regardless the origin of the document that the submit code belongs to.
+
+Such a request can be made by user clicking a hyperlink in an email he receives, or by a script that runs when user load a document.
+
 * Rob Shapland, [Cross-site request forgery: Lessons from a CSRF attack example](https://www.computerweekly.com/tip/Cross-site-request-forgery-Lessons-from-a-CSRF-attack-example)
 * [Cross site request forgery (CSRF) attack](https://www.imperva.com/learn/application-security/csrf-cross-site-request-forgery/)
 
