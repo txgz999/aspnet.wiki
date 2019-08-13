@@ -1,5 +1,8 @@
 ### CSRF
 
+Attackers allure our user to submit request to our website unintentionally to cause some damage to the user or to the website.
+
+
 CSRF (Cross-Site Request Forgery)
 * Rob Shapland, [Cross-site request forgery: Lessons from a CSRF attack example](https://www.computerweekly.com/tip/Cross-site-request-forgery-Lessons-from-a-CSRF-attack-example)
 * [Cross site request forgery (CSRF) attack](https://www.imperva.com/learn/application-security/csrf-cross-site-request-forgery/)
