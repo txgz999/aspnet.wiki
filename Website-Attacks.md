@@ -10,13 +10,13 @@ Attackers allure our user to submit request to our website unintentionally to ca
 
 The prerequisite for this attack to work is the user has logged in to our website, and their identity is stored in cookie.
 
-It utilizes the following nature of the cookie: each cookie belongs to a domain, and it gets send with request to servers that belong to that domain regardless the origin of the document that the submit code belongs to.
+It utilizes the following nature of the cookie: cookie sends with request to site that belongs to the domain this cookie belongs to, regardless the origin of the document that submits the request.
 
 Such a request can be made by user clicking a hyperlink in an email he receives, or by a script that runs when user load a document.
 
 * CSRF attacker allures our users to submit malicious request to our server. The submit form comes from the attacker, but it submits request to our server
 * CSRF attacker cannot read or change cookies in our site
-* CSRF attacker cannot get data from our site
+* CSRF attacker cannot get data from our site，therefore only state-changing request need CSRF protection https://security.stackexchange.com/questions/115794/should-i-use-csrf-protection-for-get-requests
 
 CSRF Attack Solutions
 * Harsha Kavinda, [Synchronizer Token Pattern](https://medium.com/cross-site-request-forgery-csrf/synchronizer-token-pattern-63871b4c83ad): when user logs in, generate a token and set it as a session variable. Then in every form sends to user, add that session variable value in a hidden field in the form. Once receives the form data submitted by user, check if that hidden field value matches the session variable value
