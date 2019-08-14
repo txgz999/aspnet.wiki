@@ -6,7 +6,7 @@ CSRF (Cross-Site Request Forgery)
 * [Cross site request forgery (CSRF) attack](https://www.imperva.com/learn/application-security/csrf-cross-site-request-forgery/)
 * [Common CSRF Prevention Misconceptions](https://www.nccgroup.trust/us/about-us/newsroom-and-events/blog/2017/september/common-csrf-prevention-misconceptions/)
 
-Attackers allure our user to submit request to our website unintentionally to cause some damage to the user or to the website.
+Attackers allure our user to submit request to our website unintentionally to cause some damage to the user or to the website. The submit form or submit code comes form attacker, but it submit request to our website.
 
 The prerequisite for this attack to work is the user has logged in to our website, and their identity is stored in cookie.
 
@@ -14,7 +14,7 @@ It utilizes the following nature of the cookie: cookie sends with request to sit
 
 Such a request can be made by user clicking a hyperlink in an email he receives, or by a script that runs when user load a document.
 
-* CSRF attacker allures our users to submit malicious request to our server. The submit form comes from the attacker, but it submits request to our server
+While we need to know what CSRF attack can do, we also need to understand what it cannot do
 * CSRF attacker cannot read or change cookies in our site
 * CSRF attacker cannot get data from our site，therefore only state-changing request need CSRF protection https://security.stackexchange.com/questions/115794/should-i-use-csrf-protection-for-get-requests
 
