@@ -16,7 +16,7 @@ Such a request can be made by user clicking a hyperlink in an email he receives,
 
 While we need to know what CSRF attack can do, we also need to understand what it cannot do
 * CSRF attacker cannot read or change cookies in our site
-* CSRF attacker cannot get data from our site，therefore only state-changing request need CSRF protection https://security.stackexchange.com/questions/115794/should-i-use-csrf-protection-for-get-requests
+* CSRF attacker cannot access the response of our site，therefore only state-changing request need CSRF protection https://security.stackexchange.com/questions/115794/should-i-use-csrf-protection-for-get-requests
 
 CSRF Attack Solutions
 * Harsha Kavinda, [Synchronizer Token Pattern](https://medium.com/cross-site-request-forgery-csrf/synchronizer-token-pattern-63871b4c83ad): when user logs in, generate a token and set it as a session variable. Then in every form sends to user, add that session variable value in a hidden field in the form. Once receives the form data submitted by user, check if that hidden field value matches the session variable value
