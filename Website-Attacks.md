@@ -1,4 +1,4 @@
-# XSS: Cross-Site Scripting
+### XSS: Cross-Site Scripting
 
 Hackers inject their code into our web page, when their code runs do some malicious things to hour web site or to our user, for example stealing our web site data. The goal to protect our web site from this attack is to prevent such code from executing.
 
