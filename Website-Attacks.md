@@ -1,6 +1,10 @@
-### CSRF
+# XSS: Cross-Site Scripting
 
-CSRF (Cross-Site Request Forgery)
+Hackers inject their code into our web page, when their code runs do some malicious things to hour web site or to our user, for example stealing our web site data. The goal to protect our web site from this attack is to prevent such code from executing.
+
+Make cookie httponly is a way to prevent hacker’s code from accessing and stealing cookie data.
+
+### CSRF: Cross-Site Request Forgery
 
 * Rob Shapland, [Cross-site request forgery: Lessons from a CSRF attack example](https://www.computerweekly.com/tip/Cross-site-request-forgery-Lessons-from-a-CSRF-attack-example)
 * [Cross site request forgery (CSRF) attack](https://www.imperva.com/learn/application-security/csrf-cross-site-request-forgery/)
