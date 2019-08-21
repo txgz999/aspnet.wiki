@@ -90,7 +90,7 @@ public class Startup {
                         ClaimsIdentity identity = new ClaimsIdentity(context.Options.AuthenticationType);
                         identity.AddClaim(new Claim("sub", context.UserName));
                         identity.AddClaim(new Claim("role", "user"));
-                        context.Validated(oAuthIdentity);
+                        context.Validated(identity);
                     }
                 }
             }
