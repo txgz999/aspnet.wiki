@@ -378,7 +378,7 @@ with the detail:
 > Event code: 4005 
 > Event message: Forms authentication failed for the request. Reason: The ticket supplied has expired. 
 
-Every time we send a request to server with a expired forms authentication ticket may trigger this event. Fr example, we have a web application using forms authentication, I login first, get to the home page, then wait for the time the ticket expires, and click the refresh button. On the screen, I am taken to login page. But at the back-end, one such event is created in event log.
+Every time we send a request to server with a expired forms authentication ticket may trigger this event. Fr example, we have a web application using forms authentication, I login first, get to the home page, then wait for the time the ticket expires, and click the refresh button. On the screen, I am taken to login page. But at the back-end, one such event is created in event log. This event is generated even if I request a resource not protected by the forms authentication (e.g. is on such page then click the refresh button), I guess it is because the application is using the forms authentication, so it would check that before handing over the request to an individual handler.
 
 This type of events is created by the ASP.NET health monitoring system, introduced in ASP.NET 2.0, for details see https://docs.microsoft.com/en-us/previous-versions/msp-n-p/ff650306(v=pandp.10)?redirectedfrom=MSDN.
 The following diagram 
