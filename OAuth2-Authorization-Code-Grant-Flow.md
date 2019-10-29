@@ -2,7 +2,6 @@ https://developer.okta.com/blog/2019/10/21/illustrated-guide-to-oauth-and-oidc
 
 OAuth2 is a protocol for resource owner to grant access for a client to access resources stored on a resource server.
 
-### Authorization Code grant flow
 Authorization Code grant flow is one of the four grant flows OAuth2 supports. It is used when the resource owner has limited trust to the client.
 
 The authorization server verifies both the resource owner and the client.
@@ -46,5 +45,7 @@ The third section contains the following steps:
 
 ![](https://d33wubrfki0l68.cloudfront.net/e65239bdbd8b982d8eda9f1da9f486efdb11af1d/1cc5c/assets-jekyll/blog/illustrated-guide-to-oauth-and-oidc/tpotd-authorization-code-flow-f959373be5520c3f3a78fbd0a340c5ea67e75cf27979476cf66670914de5e6ba.jpg)
 
-### Implicit grant flow
-Implicit grant flow is another grant flow OAuth2 supports. The difference of if with Authorization Code grant flow is the authorization server returns an access token instead of an authorization code, and thus the last step in Authorization Code grant flow is not needed. As a consequence, the client is not authentication.
+Notice that client is an application, which can be a server-based web application, a mobile application or a SPA application. When the client is a server-based web application, some parts are running at server, other parts are running in the browser that the user (resource owner) interacts. The last part of the authorization code grant flow, which is trade application code for access token, can run only on the server that hosts the client application, since that client secret is a secret hold by the client application and should not be accessible to the user and cannot go through user's browser or user's machine. The following diagram shows the last part of the flow is between two servers only.
+![](https://pfelix.files.wordpress.com/2016/02/slide22.png)
+Therefore the authorization code grant flow works only for clients that are server-based web applications. For clients that are mobile applications and SPA applications, client secret is not applicable. Therefore they often use another OAuth2 grant flow: implicit grant flow, where the authorization server returns access token directly instead of returning authorization code. In this flow, there is no client authentication checking. A better approach is   
+using the authorization code grant flow with PKCE protection. For details, see Pedro Félix, [OAuth 2.0 and PKCE](https://blog.pedrofelix.org/2016/02/15/oauth-2-0-and-pkce/)
