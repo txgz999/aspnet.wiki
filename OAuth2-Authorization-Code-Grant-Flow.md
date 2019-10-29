@@ -2,6 +2,7 @@ https://developer.okta.com/blog/2019/10/21/illustrated-guide-to-oauth-and-oidc
 
 OAuth2 is a protocol for resource owner to grant access for a client to access resources stored on a resource server.
 
+### Authorization Code grant flow
 Authorization Code grant flow is one of the four grant flows OAuth2 supports. It is used when the resource owner has limited trust to the client.
 
 The authorization server verifies both the resource owner and the client.
@@ -44,3 +45,6 @@ The third section contains the following steps:
 
 
 ![](https://d33wubrfki0l68.cloudfront.net/e65239bdbd8b982d8eda9f1da9f486efdb11af1d/1cc5c/assets-jekyll/blog/illustrated-guide-to-oauth-and-oidc/tpotd-authorization-code-flow-f959373be5520c3f3a78fbd0a340c5ea67e75cf27979476cf66670914de5e6ba.jpg)
+
+### Implicit grant flow
+Implicit grant flow is another grant flow OAuth2 supports. The difference of if with Authorization Code grant flow is the authorization server returns an access token instead of an authorization code, and thus the last step in Authorization Code grant flow is not needed. As a consequence, the client is not authentication.
