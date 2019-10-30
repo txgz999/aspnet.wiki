@@ -2,21 +2,21 @@ https://developer.okta.com/blog/2019/10/21/illustrated-guide-to-oauth-and-oidc
 
 OAuth2 is a protocol for resource owner to grant access for a client to access resources stored on a resource server.
 
-Authorization Code grant flow is one of the four grant flows OAuth2 supports. It is used when the resource owner has limited trust to the client.
+Authorization Code grant flow is one of the four grant flows OAuth2 supports. It is used when the resource owner has limited trust to the client (e.g. he would not be willing to give the userID and password he has with the authorization server to the client.)
 
-The authorization server verifies both the resource owner and the client.
-* It verifies the resource owner by asking user to login, i.e. providing userID and password.
-* It verifies the client by asking client to provider clientID and client secret.
+The authorization server verifies both the resource owner and the client:
+* It verifies the resource owner by asking user to login, i.e. to provide userID and password.
+* It verifies the client by asking client to provide clientID and client secret.
 
 The trust between the resource owner and the client is limited. Therefore
-* The submission of userID and password from the resource owner should be done from the resource owner to the authorization server directly, outside the access of the client'.
+* The submission of userID and password from the resource owner should be done from the resource owner to the authorization server directly, outside the access of the client.
 * The submission of the clientID and client secret should be done from the client to the authorization server directly, outside the access of the resource owner.
 
-Some prerequisites need to be established before OAuth2 grant flow can be established
-* the resource owner needs to register to the authorization server, and get userID and password.
-* the client needs to register to the authorization server, and get clientID and client secret.
+Some prerequisites need to be established before the authorization code grant flow can be established:
+* the resource owner needs to register to the authorization server to get userID and password.
+* the client needs to register to the authorization server to get clientID and client secret (notice this secret is for the client, so the same secret would be used for the authorization code grant flow for all resource owners.)
 
-The authorization code grant flow normally starts after resource owner logs into the client. 
+The authorization code grant flow normally starts after the user (a.k.a. resource owner) accesses the client. 
 It contains 3 main sections:
 * the communication between the resource owner and the client.
 * the communication between the resource owner and the authorization server.
@@ -24,27 +24,27 @@ It contains 3 main sections:
 Once this grant flow is done, the client can communicate with the resource server.
 
 The first section contains the following steps:
-* the resource owner indicates to the client its intention to allow the client to access certain on a resource server
+* the resource owner indicates to the client its intention to allow the client to access certain resources on the resource server
 * the client redirects the resource owner to the authorization server's login page, and provides
  some additional information
   * clientID
   * redirectUrl: the url of a page of the client. After the resource owner finishes communicating with the authorization server, the authorization server should redirect the user to that url so the client can finish the rest of the flow.
-  * responseType: the type of the response the client expect the authorization server to provide after the communication between the resource owner and the authorization server is done.
+  * responseType: the type of the response the client expects the authorization server to provide after the communication between the resource owner and the authorization server is done.
   * scope: what resource the client wants to access.
 
 The second section contains the following steps:
-1) the authorization server checks if the resource owner has logged in. If not, ask the resource owner to login.
-2) ask the resource owner if he wants to grant the client to access certain resources (described in the scope) on the resource server.
-3) if the source owner indicates he grants the permission, the authorization server redirects the resource owner to a page of the client (specified in the redirectUrl), and provides an authorization code to the client. We can expect the authorization code contains the information about the resource owner and the grant scope.
+* the authorization server checks if the resource owner has logged in. If not, ask the resource owner to login.
+* after login, ask the resource owner if he wants to grant the client to access certain resources (described in the scope) on the resource server.
+* if the source owner indicates he grants the permission, the authorization server redirects the resource owner to a page of the client (specified in the redirectUrl), and provides an authorization code to the client. We can expect the authorization code contains the information about the resource owner and the grant scope.
 
 Question: can the OAuth2 protocol just allow the client to use the authorization code to access the resource? No, because the identity of the client has not be verified by the authorization server.
 
 The third section contains the following steps:
 * the clients sends clientID, client secret and the authorization code to the authorization server. Once the authorization server verifies the client through the clientID and client secret, it generates an access key and returns it to the client. With the access key, the client can access certain resources on the resource server.
 
-
 ![](https://d33wubrfki0l68.cloudfront.net/e65239bdbd8b982d8eda9f1da9f486efdb11af1d/1cc5c/assets-jekyll/blog/illustrated-guide-to-oauth-and-oidc/tpotd-authorization-code-flow-f959373be5520c3f3a78fbd0a340c5ea67e75cf27979476cf66670914de5e6ba.jpg)
 
-Notice that client is an application, which can be a server-based web application, a mobile application or a SPA application. When the client is a server-based web application, some parts are running at server, other parts are running in the browser that the user (resource owner) interacts. The last part of the authorization code grant flow, which is trade application code for access token, can run only on the server that hosts the client application, since that client secret is a secret hold by the client application and should not be accessible to the user and cannot go through user's browser or user's machine. The following diagram shows the last part of the flow is between two servers only.
+What is a client? It is an application, which can be a windows application, a mobile application running in a mobile device, a web application hosted on a server, or a single-page application (SPA) provided by a server but runs soles on the user's browser. The authorization code grant flow described above is suitable only for the situation that the client's secret is not accessible to the user. A server-based web application contains pieces running at the server, and pieces running at the client. Such application can keep the client's secret at the server side. That secret never go to the resource owner's machine and browser. The server-side code of that web application can communicate to the authorization server directly without going through the resource owner's machine and browser. This type of clients is called confidential clients since they can keep secret and is suitable for the authorization code grant flow. The following diagram shows the last part of the flow should be between two servers only.
 ![](https://pfelix.files.wordpress.com/2016/02/slide22.png)
-Therefore the authorization code grant flow works only for clients that are server-based web applications. For clients that are mobile applications and SPA applications, client secret is not applicable. Therefore they often use another OAuth2 grant flow: implicit grant flow, where the authorization server returns access token directly instead of returning authorization code. In this flow, there is no client authentication checking. A better approach is using the authorization code grant flow with PKCE protection. For details, see Pedro Félix, [OAuth 2.0 and PKCE](https://blog.pedrofelix.org/2016/02/15/oauth-2-0-and-pkce/)
+
+Other clients are called public clients since they cannot keep secret. They cannot use the last part of the authorization code grant flow as it is. Therefore they often use another OAuth2 grant flow: implicit grant flow, which is similar to the authorization code grant flow at the beginning, but the authorization server returns an access token directly instead of returning an authorization code. In this flow, there is no client authentication checking. A better approach is using the authorization code grant flow with Proof Key for Code Exchange (PKCE) extension. For details, see Pedro Félix, [OAuth 2.0 and PKCE](https://blog.pedrofelix.org/2016/02/15/oauth-2-0-and-pkce/)
