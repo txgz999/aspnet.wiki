@@ -1,10 +1,10 @@
 https://developer.okta.com/blog/2019/10/21/illustrated-guide-to-oauth-and-oidc
 
-OAuth2 is a protocol for resource owner to grant access for a client to access resources stored on a resource server.
+OAuth2 is a protocol for a resource owner (a.k.a user) to grant a client to access resources stored on a resource server.
 
 Authorization Code grant flow is one of the four grant flows OAuth2 supports. It is used when the resource owner has limited trust to the client (e.g. he would not be willing to give the userID and password he has with the authorization server to the client.)
 
-What is a client? It is an application, which can be a windows application, a mobile application running in a mobile device, a web application hosted on a server, or a single-page application (SPA) provided by a server but runs soles on the user's browser. The authorization code grant flow described above is suitable only for the situation that the client's secret is not accessible to the user. A server-based web application contains pieces running at the server, and pieces running at the client. 
+What is a client? It is an application, which can be a windows application, a mobile application running in a mobile device, a server-based web application containing pieces running at the server and pieces running at user’s browser, or a single-page application (SPA) provided by a server but runs soly on the user's browser. 
 
 The authorization server verifies both the resource owner and the client:
 * It verifies the resource owner by asking user to login, i.e. to provide userID and password.
