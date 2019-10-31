@@ -5,7 +5,7 @@ OAuth2 defines standards for a user to grant an application access to his resour
 
 https://tools.ietf.org/html/rfc6749#section-4.3
 
-As stated above, this flow requires the resource owner to fully trust the client, such that the owner is willing to supply username and password to the client, then the client uses these information to communicate with the authorization server.
+As stated above, this flow requires the resource owner to fully trust the client, such that the owner is willing to supply username and password he has with a authorization server to the client. Then the client uses these information to communicate with the authorization server.
 
 ![](http://bitoftech.net/wp-content/uploads/2014/09/OAuthRoles.jpg)
 
