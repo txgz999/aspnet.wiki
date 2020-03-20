@@ -21,8 +21,17 @@ public async Task<IHttpActionResult> SendMessage(
 
 For passing parameter, we can get value from request body in one of the following ways:
 * the parameter is an instance of a business class with a FromBody attribute
+
+Using this approach, we can send http requests with application/json as content type, and json string as request body
+```
+{ "FirstName": "John", "LastName": "Smith" }
+```
 * the parameter is an instance of FormDataCollection, then we can fetch data from it, say `form["lastName"]`
 
+Using this approach, we can send http requests with x-www-form-urlencoded as content type, and request body like the following:
+```
+FirstName=John&LastName=Smith
+```
 For details, see https://www.infoworld.com/article/3136743/how-to-pass-multiple-parameters-to-web-api-controller-methods.html.
 
 
