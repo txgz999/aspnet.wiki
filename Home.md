@@ -4,7 +4,8 @@ The following articles explains attribute routing well
 
 We often use the RoutePrefix attribute at the controller level with Route attribute at the method level.
 
-There is a convention to detect the http verb a method support based on method name:
+There is a convention to detect the http verb a method supports based on method name, as well as the action parameters from url query string. We need to do some extra work if not following the conversion.
+
 ```C#
 // POST: api/fcm/SendMessage
 [Route("sendmessage")]
@@ -17,6 +18,10 @@ but we can have complete custom method name with a http verb attribute as follow
 [HttpPost]
 public async Task<IHttpActionResult> SendMessage(
 ```
+
+For passing parameter, we can get value from request body in one of the following ways:
+* the parameter is an instance of a business class with a FromBody attribute
+* the parameter is an instance of FormDataCollection, then we can fetch data from it, say `form["lastName"]`
 
 
 
