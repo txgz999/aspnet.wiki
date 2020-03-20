@@ -23,5 +23,7 @@ For passing parameter, we can get value from request body in one of the followin
 * the parameter is an instance of a business class with a FromBody attribute
 * the parameter is an instance of FormDataCollection, then we can fetch data from it, say `form["lastName"]`
 
+For details, see https://www.infoworld.com/article/3136743/how-to-pass-multiple-parameters-to-web-api-controller-methods.html.
+
 
 
