@@ -10,7 +10,7 @@ There is a convention to detect the http verb a method support based on method n
 [Route("sendmessage")]
 public async Task<IHttpActionResult> PostMessage(
 ```
-but we have have complete custom method name with a http verb attribute as follows:
+but we can have complete custom method name with a http verb attribute as follows:
 ```C#
 // POST: api/fcm/SendMessage
 [Route("sendmessage")]
