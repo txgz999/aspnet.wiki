@@ -66,7 +66,7 @@ public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvide
         }
 
         var identity = new ClaimsIdentity(context.Options.AuthenticationType);
-        identity.AddClaim(new Claim("sub", context.UserName));
+        identity.AddClaim(new Claim(ClaimTypes.Name, context.UserName)); 
         identity.AddClaim(new Claim("role", "user"));
         context.Validated(identity);
     }
@@ -88,7 +88,7 @@ public class Startup {
                 OnGrantResourceOwnerCredentials = async (context) => {
                     if (context.UserName == "test" && context.Password == "test") {
                         ClaimsIdentity identity = new ClaimsIdentity(context.Options.AuthenticationType);
-                        identity.AddClaim(new Claim("sub", context.UserName));
+                        identity.AddClaim(new Claim(ClaimTypes.Name, context.UserName)); 
                         identity.AddClaim(new Claim("role", "user"));
                         context.Validated(identity);
                     }
@@ -294,7 +294,7 @@ public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvide
         ...
 
         var identity = new ClaimsIdentity(context.Options.AuthenticationType);
-        identity.AddClaim(new Claim("sub", context.UserName));
+        identity.AddClaim(new Claim(ClaimTypes.Name, context.UserName)); 
         identity.AddClaim(new Claim("role", "user"));
         context.Validated(identity);
     }
@@ -441,7 +441,7 @@ public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwner
     }
 
     var identity = new ClaimsIdentity(context.Options.AuthenticationType);
-    identity.AddClaim(new Claim("sub", userName));
+    identity.AddClaim(new Claim(ClaimTypes.Name, userName)); 
     identity.AddClaim(new Claim("role", "user"));
     context.Validated(identity);
 }
