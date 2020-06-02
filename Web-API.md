@@ -1,4 +1,12 @@
 We discuss ASP.NET Web API, mainly in the context of serving as service to Angular client.
 
-##### Content Type
-When we return a .Net object or collection of objects in a method of ApiController, Web API would automatically serialize the object and return the content in either xml format or json format, depends the Accept value in the request header. When the Angular HttpClient object sends a request, by default, it’s Accept header contains application/json, thus the response would be in json format.
+##### Send Binary Data
+When we return a .Net object or collection of objects in a method of ApiController, Web API would automatically serialize the object and return the content in either xml format or json format, depends the Accept value in the request header. When the Angular HttpClient object sends a request, by default, it’s Accept header contains application/json, thus the response would be in json format. 
+```
+Accept: application/json, text/plain, */*
+```
+That being said, Web API is also capable to send binary data. First at the server side, we will return a `HttpResponseMessage` object, then at the client side, we need to add to the following to the get method call
+```typescript
+this.http.get(url, data, { responseType: 'blob' }) 
+```
+Notice this change does not alter the Accept header value, since that value is okay for any data. It would change the way Angular parse the response data. If we don’t set it, we would get a `HttpErrorResponse` error complaining syntax error when parsingthe. Response as json data.
