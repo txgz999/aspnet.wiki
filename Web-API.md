@@ -5,7 +5,20 @@ When we return a .Net object or collection of objects in a method of ApiControll
 ```
 Accept: application/json, text/plain, */*
 ```
-That being said, Web API is also capable to send binary data. First at the server side, we will return a `HttpResponseMessage` object, then at the client side, we need to add to the following to the get method call
+That being said, Web API is also capable to send binary data. First at the server side, we will return a `HttpResponseMessage` object
+```C#
+public HttpResponseMrssage Get(int I’d) {
+   var result = new HttpResponseMessage(HttpStatusCode.Ok);
+   byte[] data = ...
+   result.Content = new ByteArrayContent(data);
+   result.Content.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+   result.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment") {
+       FileName = "myfile.pdf"
+   };
+   return result;
+}
+```
+then at the client side, we need to add to the following to the get method call
 ```typescript
 this.http.get(url, data, { responseType: 'blob' }) 
 ```
