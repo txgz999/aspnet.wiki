@@ -23,3 +23,5 @@ then at the client side, we need to add to the following to the get method call
 this.http.get(url, data, { responseType: 'blob' }) 
 ```
 Notice this change does not alter the Accept header value, since that value is okay for any data. It would change the way Angular parse the response data. If we don’t set it, we would get a `HttpErrorResponse` error complaining syntax error when parsingthe. Response as json data.
+
+If we need to inspect response header values, we need to modify the call a little bit as following:
