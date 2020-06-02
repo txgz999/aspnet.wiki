@@ -27,7 +27,7 @@ Notice this change does not alter the Accept header value, since that value is o
 If we need to inspect response header values, we need to modify the call a little bit as following:
 ```typescript
 this.http.get(url, data, { observe: 'response', responseType: 'blob' }).subscribe(response => {
-
+   const contentType = response.headers.get('content-type');
 });
 ```
 Otherwise we only get the content data in the subscribe method.
