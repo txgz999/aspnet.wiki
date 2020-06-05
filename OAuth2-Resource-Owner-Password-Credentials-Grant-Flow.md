@@ -56,19 +56,21 @@ public class Startup {
 * create a class SimpleAuthorizationServerProvider.cs, which verifies the user credential and generates a bearer token
 ```C#
 public class SimpleAuthorizationServerProvider : OAuthAuthorizationServerProvider {
-    public override async Task ValidateClientAuthentication(OAuthValidateClientAuthenticationContext context) {
+    public override Task ValidateClientAuthentication(OAuthValidateClientAuthenticationContext context) {
         context.Validated();
+        return Task.CompletedTask;
     }
-    public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context) {
+    public override Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context) {
         if (context.UserName != "test" || context.Password != "test") {
             context.SetError("invalid_grant", "The user name or password is incorrect.");
-            return;
+            return Task.CompletedTask;
         }
 
         var identity = new ClaimsIdentity(context.Options.AuthenticationType);
         identity.AddClaim(new Claim(ClaimTypes.Name, context.UserName)); 
         identity.AddClaim(new Claim("role", "user"));
         context.Validated(identity);
+        return Task.CompletedTask;
     }
 }
 ```
