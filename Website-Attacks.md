@@ -1,6 +1,6 @@
 ### XSS: Cross-Site Scripting
 
-Hackers inject their code into our web page, when their code runs do some malicious things to hour web site or to our user, for example stealing our web site data. The goal to protect our web site from this attack is to prevent such code from executing.
+Hackers inject their code into our web page, when their code runs do some malicious things to our web site or to our user, for example stealing our web site data. The goal to protect our web site from this attack is to prevent such code from executing.
 
 How can hacker’s code get injected into our document? Some of our web page contains user entries, such as having a form allowing users to fill the form then display the data they entered in the form. Hackers may possibly enter their malicious code in those form fields.
 
